@@ -130,14 +130,17 @@ export function captureInPage(el: Element): Fingerprint {
     const al = c.getAttribute('aria-label');
     if (al) return norm(c.tagName + ':' + al);
     const lb = c.getAttribute('aria-labelledby');
-    if (lb) return norm(c.tagName + ':' + (c.ownerDocument.getElementById(lb)?.textContent || ''));
+    if (lb) return norm(c.tagName + ':' + lb.split(/\s+/).map(id => c.ownerDocument.getElementById(id)?.textContent || '').join(' '));
     const legend = c.querySelector('legend');
     if (legend) return norm(c.tagName + ':' + legend.textContent);
     const tag = c.tagName.toLowerCase();
     if (tag === 'tr' || c.getAttribute('role') === 'row' || tag === 'li') {
-      // first cell / first text of the row identifies the row
-      const first = c.querySelector('td,th,[role="cell"],[role="gridcell"]') || c;
-      return norm(tag + ':' + ((first as HTMLElement).innerText || first.textContent || '').slice(0, 60));
+      // The row is identified by the text of its other cells (not the cell holding the element).
+      const cells = Array.from(c.querySelectorAll('td,th,[role="cell"],[role="gridcell"]')).filter(x => !x.contains(e));
+      const txt = cells.length
+        ? cells.map(x => (x as HTMLElement).innerText || x.textContent || '').join(' | ')
+        : ((c as HTMLElement).innerText || c.textContent || '').replace((e as HTMLElement).innerText || e.textContent || '', '');
+      return norm(tag + ':' + txt).slice(0, 120);
     }
     return norm(tag);
   };

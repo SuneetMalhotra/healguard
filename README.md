@@ -10,7 +10,7 @@ FalseHealError: healguard: "profile.save" now resolves to a DIFFERENT element.
 
 ## Why
 
-Self-healing locators fix tests that broke because an id or class changed. The hard case is when the healer finds *an* element but not *the* element. The test passes again, and from then on it checks the wrong behaviour. Practitioners report this in vendor forums and docs, and the effect has been measured: in a study of LLM locator repair on two open-source web apps, about a quarter of repairs passed again while pointing at a different element ([Malhotra, *Journal of Systems and Software*, 2026](https://doi.org/10.1016/j.jss.2026.113157)).
+Self-healing locators fix tests that broke because an id or class changed. The hard case is when the healer finds *an* element but not *the* element. The test passes again, and from then on it checks the wrong behaviour. Practitioners report it (for example, [a Katalon forum thread](https://forum.katalon.com/t/katalon-self-healing-is-picking-the-wrong-element/191950)), and [BrowserStack's docs](https://www.browserstack.com/docs/test-companion/web-testing/test-lifecycle/make-self-heals-permanent) warn that a wrong fix "still passes". It has also been measured: in a study of LLM locator repair on two open-source web apps, about a quarter of repairs passed again while pointing at a different element ([Malhotra, *Journal of Systems and Software*, 2026](https://doi.org/10.1016/j.jss.2026.113157)).
 
 A passing test doesn't show that a heal was correct. healguard adds the missing check.
 
@@ -24,7 +24,7 @@ When a locator first works, healguard records a **fingerprint** of what the elem
 - for icon-only controls, the icon
 - for repeated names (every row has "Edit"), which row it belongs to
 
-Ids, test ids and class names are left out on purpose, because those are what break and get healed.
+Ids, test ids and layout class names are left out on purpose, because those are what break and get healed. The one exception is icon class names such as `fa-trash`, which are used only as an icon hint.
 
 After a heal, healguard fingerprints the element the healed locator returns and compares it with the recording:
 
@@ -34,7 +34,7 @@ After a heal, healguard fingerprints the element the healed locator returns and 
 | `uncertain` | Likely the same element, but its label or context changed (for example "Save" became "Save changes") | pass, but listed in the report; fail with `HEALGUARD_STRICT=1` |
 | `different` | A different element: different role, label, row, icon, field or link target | **throw `FalseHealError`** |
 
-healguard doesn't replace your healer. It works alongside Healenium-style healers, vendor self-healing, fallback chains or an LLM repair step.
+healguard doesn't replace your healer. It checks whatever element a healer returns, whether that's a fallback chain, an LLM repair step or vendor self-healing whose result you can read back as a locator. It doesn't include a Healenium integration yet; the evaluation below uses two simple healers written for it.
 
 ## Install
 
@@ -78,7 +78,7 @@ await healguard.check('profile.save', healed, /* healed */ true);
 
 | `HEALGUARD_MODE` | Behaviour |
 |---|---|
-| `auto` (default) | Records keys it hasn't seen and verifies keys it has |
+| `auto` (default) | Records keys it hasn't seen and verifies keys it has. It never records a fallback: if the original selector doesn't match (after waiting up to `primaryTimeout`, 2 s), an unknown key fails rather than being recorded wrongly. |
 | `record` | Re-records every key. Use this after an intended UI change. |
 | `verify` | Never writes. Fails on unknown keys. Use this in CI. |
 
@@ -112,6 +112,7 @@ The false heals came from container wrapping (13), stripped attributes (8) and r
 
 **Limits. Read before you rely on the numbers:**
 
+- The evaluation scores `compare()` only. `resolve`, `check`, the modes and the fixture are covered by unit tests, not by the evaluation.
 - The pages are small and synthetic, and the rules were tuned on this same set. Treat 40/40 as an upper bound, not a field result. Validation on real application releases is the next step. Results on your app are welcome as issues.
 - Icon-only controls without any icon hint, and copy changes, come out `uncertain`. Run with `HEALGUARD_STRICT=1` if you'd rather fail on those.
 - healguard checks identity, not behaviour. A correct element that now does something different is out of scope.

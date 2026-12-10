@@ -94,3 +94,39 @@ test('record then verify; resolve() throws FalseHealError when the fallback is w
   assert.equal(rep.summary.different, 1);
   assert.equal(rep.summary.same, 1);
 });
+
+test('non-Latin labels: 取消 is not 保存', async () => {
+  const a = await fp('<button id="s">保存</button><button id="c">取消</button>', '#s');
+  const b = await fp('<button id="s">保存</button><button id="c">取消</button>', '#c');
+  assert.equal(compare(a, b).verdict, 'different');
+});
+
+test('a <div> with the same text replacing a <button>: different', async () => {
+  const a = await fp('<button>Delete</button>', 'button');
+  const b = await fp('<div>Delete</div>', 'div');
+  assert.equal(compare(a, b).verdict, 'different');
+});
+
+test('row identity does not depend on the first cell (checkbox column)', async () => {
+  const html = `<table><tr><td><input type="checkbox"></td><td>Alice</td><td><button>Edit</button></td></tr>
+                <tr><td><input type="checkbox"></td><td>Bob</td><td><button>Edit</button></td></tr></table>`;
+  const a = await fp(html, 'tr:nth-child(1) button');
+  const b = await fp(html, 'tr:nth-child(2) button');
+  assert.equal(compare(a, b).verdict, 'different');
+});
+
+test('auto mode never records a fallback as the baseline', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-'));
+  const g = new HealGuard({ baselineFile: path.join(dir, 'b.json'), reportFile: path.join(dir, 'r.json'), mode: 'auto' });
+  await page.setContent('<button class="btn">Cancel</button>');
+  await assert.rejects(g.resolve('k', [page.locator('#save'), page.locator('.btn')], { primaryTimeout: 200 }), /refusing to record a fallback/);
+});
+
+test('resolve waits for a late-rendering original element', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-'));
+  const g = new HealGuard({ baselineFile: path.join(dir, 'b.json'), reportFile: path.join(dir, 'r.json'), mode: 'auto' });
+  await page.setContent('<button class="btn">Cancel</button><script>setTimeout(()=>{const b=document.createElement("button");b.id="save";b.textContent="Save";document.body.prepend(b)},300)</script>');
+  const el = await g.resolve('k', [page.locator('#save'), page.locator('.btn')]);
+  assert.equal(g.results[0].healed, false);
+  assert.match(await el.innerText(), /Save/);
+});

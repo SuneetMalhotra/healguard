@@ -42,6 +42,15 @@ export class FalseHealError extends Error {
 
 type Baseline = Record<string, Fingerprint>;
 
+function writeAtomic(file: string, data: string): void {
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
+function readJson(file: string): Baseline {
+  try { return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; } catch { return {}; }
+}
+
 export class HealGuard {
   private baseline: Baseline;
   private dirty = false;
@@ -56,9 +65,7 @@ export class HealGuard {
       failOnUncertain: opts.failOnUncertain ?? process.env.HEALGUARD_STRICT === '1',
       reportFile: opts.reportFile ?? path.join('.healguard', 'report.json'),
     };
-    this.baseline = fs.existsSync(this.opts.baselineFile)
-      ? JSON.parse(fs.readFileSync(this.opts.baselineFile, 'utf8'))
-      : {};
+    this.baseline = readJson(this.opts.baselineFile);
   }
 
   /** Capture the identity of whatever the locator currently resolves to. */
@@ -102,14 +109,22 @@ export class HealGuard {
    * (or any healer), then verify identity. Returns the first candidate that
    * exists; throws FalseHealError if that candidate is a different element.
    */
-  async resolve<L extends LocatorLike & { count(): Promise<number>; first(): L }>(
+  async resolve<L extends LocatorLike & { count(): Promise<number>; first(): L; waitFor?(o: { state: 'attached'; timeout: number }): Promise<void> }>(
     key: string,
     candidates: L[],
+    { primaryTimeout = 2000 }: { primaryTimeout?: number } = {},
   ): Promise<L> {
+    // Give the original selector a chance to render before falling back.
+    if (candidates[0]?.waitFor) {
+      try { await candidates[0].first().waitFor?.({ state: 'attached', timeout: primaryTimeout }); } catch { /* fall back */ }
+    }
     for (let i = 0; i < candidates.length; i++) {
       const c = candidates[i];
       if ((await c.count()) > 0) {
         const el = c.first();
+        if (i > 0 && !this.baseline[key] && this.opts.mode !== 'record') {
+          throw new Error(`healguard: "${key}" has no baseline and the original selector did not match; refusing to record a fallback as the truth.`);
+        }
         await this.check(key, el, i > 0);
         return el;
       }
@@ -122,14 +137,12 @@ export class HealGuard {
     if (this.dirty) {
       fs.mkdirSync(path.dirname(this.opts.baselineFile), { recursive: true });
       // Merge with what other workers may have written since we loaded.
-      const onDisk: Baseline = fs.existsSync(this.opts.baselineFile)
-        ? JSON.parse(fs.readFileSync(this.opts.baselineFile, 'utf8'))
-        : {};
+      const onDisk: Baseline = readJson(this.opts.baselineFile);
       const recordedNow = new Set(this.results.filter(r => r.recorded).map(r => r.key));
       const merged: Baseline = { ...onDisk };
       for (const k of recordedNow) merged[k] = this.baseline[k];
       const sorted = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
-      fs.writeFileSync(this.opts.baselineFile, JSON.stringify(sorted, null, 2) + '\n');
+      writeAtomic(this.opts.baselineFile, JSON.stringify(sorted, null, 2) + '\n');
       this.dirty = false;
     }
     fs.mkdirSync(path.dirname(this.opts.reportFile), { recursive: true });
@@ -146,6 +159,6 @@ export class HealGuard {
       },
       results: this.results.map(({ key, recorded, healed, verdict, reasons, score }) => ({ key, recorded, healed, verdict, reasons, score })),
     };
-    fs.writeFileSync(this.opts.reportFile, JSON.stringify(report, null, 2) + '\n');
+    writeAtomic(this.opts.reportFile, JSON.stringify(report, null, 2) + '\n');
   }
 }

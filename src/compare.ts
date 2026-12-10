@@ -9,7 +9,7 @@ export interface Comparison {
   score: number;
 }
 
-const tokens = (s: string) => new Set(s.split(/[^a-z0-9]+/i).filter(Boolean));
+const tokens = (s: string) => new Set(s.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
 function jaccard(a: string, b: string): number {
   const A = tokens(a), B = tokens(b);
   if (!A.size && !B.size) return 1;
@@ -35,6 +35,10 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
   // 1. Role
   if (base.role && now.role && base.role !== now.role) {
     reasons.push(`role changed: "${base.role}" -> "${now.role}"`);
+    return { verdict: 'different', reasons, score: 0 };
+  }
+  if (!!base.role !== !!now.role) {
+    reasons.push(`role changed: "${base.role || '(none)'}" -> "${now.role || '(none)'}"`);
     return { verdict: 'different', reasons, score: 0 };
   }
   if (!base.role && !now.role && base.tag !== now.tag) {
