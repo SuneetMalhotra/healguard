@@ -20,7 +20,12 @@ export interface Fingerprint {
   dupCount: number;      // how many elements share role+name
   icon: string;          // icon hint for icon-only controls (svg title, use href, data-icon)
   nearLabel: string;     // text of an adjacent <label> even if it is no longer associated
+  altNames: string[];    // every user-facing name source: aria-label, labelledby, <label>, placeholder, title, alt, value, text
+  slot: { index: number; count: number }; // position among same-role elements inside its container (row, list item, form...)
+  peerNames: string[];   // names of the other same-role elements in its container at record time
   box: { x: number; y: number; w: number; h: number }; // relative to viewport size (0..1)
+  /** DOM-level hints. NOT used for identity (compare ignores them); used by the similarity healer. */
+  dom?: { id: string; classes: string[]; attrs: Record<string, string>; depth: number; siblingIndex: number; parentTag: string };
 }
 
 /**
@@ -160,13 +165,33 @@ export function captureInPage(el: Element): Fingerprint {
 
   const role = implicitRole(el);
   const name = accName(el);
+  const altNames = Array.from(new Set([
+    el.getAttribute('aria-label'), labelFor(el), el.getAttribute('placeholder'), el.getAttribute('title'),
+    el.getAttribute('alt'), (el as HTMLInputElement).value && ['button', 'submit', 'reset'].includes((el.getAttribute('type') || '').toLowerCase()) ? (el as HTMLInputElement).value : '',
+    (el as HTMLElement).innerText ?? el.textContent, name,
+  ].map(x => norm(x).replace(/\s*\(\d+\)$/, '')).filter(x => x.length >= 2)));
+  const containerEl = el.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+  const sameRoleInContainer = containerEl ? Array.from(containerEl.querySelectorAll('*')).filter(c => implicitRole(c) === role) : [el];
+  const slot = { index: Math.max(0, sameRoleInContainer.indexOf(el)), count: sameRoleInContainer.length };
+  const peerScope = containerEl || el.parentElement?.parentElement || el.ownerDocument.body;
+  const peerNames = Array.from(new Set(Array.from(peerScope.querySelectorAll('*'))
+    .filter(c => c !== el && implicitRole(c) === role).map(c => accName(c)).filter(Boolean))).slice(0, 20);
   const doc = el.ownerDocument;
   const candidates = Array.from(doc.querySelectorAll('*')).filter(c => implicitRole(c) === role && accName(c) === name);
   const r = (el as HTMLElement).getBoundingClientRect();
   const vw = doc.defaultView?.innerWidth || 1, vh = doc.defaultView?.innerHeight || 1;
   const href = el.getAttribute('href') || '';
   let hrefPath = '';
-  try { hrefPath = href ? new URL(href, doc.baseURI).pathname : ''; } catch { hrefPath = href; }
+  try {
+    if (href) {
+      const u = new URL(href, doc.baseURI);
+      const here = new URL(doc.baseURI);
+      // In-page hash routes (#/active, #!/active) are compared by route, not by where the app is hosted.
+      hrefPath = u.hash && u.origin + u.pathname === here.origin + here.pathname
+        ? '#' + u.hash.replace(/^#!?\/?/, '/')
+        : u.pathname;
+    }
+  } catch { hrefPath = href; }
 
   return {
     tag: el.tagName.toLowerCase(),
@@ -183,6 +208,19 @@ export function captureInPage(el: Element): Fingerprint {
     dupCount: candidates.length,
     icon: iconHint(el),
     nearLabel: nearLabel(el),
+    altNames,
+    slot,
+    peerNames,
     box: { x: r.x / vw, y: r.y / vh, w: r.width / vw, h: r.height / vh },
+    dom: (() => {
+      const attrs: Record<string, string> = {};
+      for (const a of Array.from(el.attributes)) {
+        if (a.name === 'id' || a.name === 'class' || a.name.startsWith('data-hg')) continue;
+        attrs[a.name] = (a.value || '').slice(0, 80);
+      }
+      let depth = 0; for (let p = el.parentElement; p; p = p.parentElement) depth++;
+      const sibs = el.parentElement ? Array.from(el.parentElement.children).filter(c => c.tagName === el.tagName) : [el];
+      return { id: el.id || '', classes: Array.from(el.classList).slice(0, 12), attrs, depth, siblingIndex: sibs.indexOf(el), parentTag: (el.parentElement?.tagName || '').toLowerCase() };
+    })(),
   };
 }

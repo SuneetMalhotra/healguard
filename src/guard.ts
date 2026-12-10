@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { captureInPage, Fingerprint } from './fingerprint';
 import { compare, Comparison, Verdict } from './compare';
+import { healAndVerify, HealDecision, HealOptions } from './heal';
 
 /** Minimal structural type so Playwright is a peer, not a hard, dependency. */
 export interface LocatorLike {
@@ -130,6 +131,24 @@ export class HealGuard {
       }
     }
     throw new Error(`healguard: no candidate matched for "${key}"`);
+  }
+
+  /**
+   * When every selector is broken: let the configured healers (DOM similarity,
+   * semantic, optional LLM agent) propose candidates, verify each against the
+   * recorded identity, and accept only an unambiguous verified match.
+   * Returns the decision; `decision.selector` locates the accepted element.
+   */
+  async heal(page: import('playwright').Page, key: string, opts: HealOptions = {}): Promise<HealDecision> {
+    const base = this.baseline[key];
+    if (!base) throw new Error(`healguard: no baseline for "${key}"; record it before healing`);
+    const d = await healAndVerify(page, { key, original: base }, opts);
+    this.results.push({
+      key, recorded: false, healed: true, baseline: base, actual: base,
+      verdict: d.status === 'accepted' ? 'same' : d.status === 'abstained' ? 'uncertain' : 'different',
+      reasons: [d.explanation], score: d.status === 'accepted' ? 1 : 0,
+    });
+    return d;
   }
 
   /** Write the baseline (if changed) and the run report. Call once after the run. */

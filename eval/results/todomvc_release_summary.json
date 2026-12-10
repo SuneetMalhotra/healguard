@@ -1,0 +1,49 @@
+{
+  "apps": 14,
+  "cases": 112,
+  "oldSelector": {
+    "broken": 112
+  },
+  "positional": {
+    "picks": {
+      "correct": 56,
+      "wrong": 42,
+      "none": 14
+    },
+    "wrongPicks_healguardVerdict": {
+      "different": 42
+    },
+    "correctPicks_healguardVerdict": {
+      "same": 52,
+      "uncertain": 4
+    }
+  },
+  "similarity": {
+    "picks": {
+      "correct": 99,
+      "wrong": 13
+    },
+    "wrongPicks_healguardVerdict": {
+      "different": 13
+    },
+    "correctPicks_healguardVerdict": {
+      "same": 95,
+      "uncertain": 4
+    }
+  },
+  "llm": {
+    "picks": {
+      "correct": 111,
+      "none": 1
+    },
+    "wrongPicks_healguardVerdict": {},
+    "correctPicks_healguardVerdict": {
+      "same": 107,
+      "uncertain": 4
+    }
+  },
+  "healguardPipeline": {
+    "accepted-correct": 107,
+    "abstained": 5
+  }
+}

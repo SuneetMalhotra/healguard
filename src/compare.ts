@@ -4,6 +4,8 @@ export type Verdict = 'same' | 'different' | 'uncertain';
 
 export interface Comparison {
   verdict: Verdict;
+  /** Machine-readable reason code for the deciding rule. */
+  kind?: string;
   reasons: string[];
   /** 0..1 similarity, for reporting only; the verdict comes from the rules. */
   score: number;
@@ -18,6 +20,19 @@ function jaccard(a: string, b: string): number {
   return inter / (A.size + B.size - inter);
 }
 const eqOrEmpty = (a: string, b: string) => !a || !b || a === b;
+const stripCount = (s: string) => s.replace(/\s*\(\d+\)$/, '');
+/**
+ * Two names refer to the same thing if they are equal (ignoring a trailing "(n)" count)
+ * or if one element's accessible name is among the other's name sources (e.g. the
+ * <label> link broke and the name fell back to the placeholder). Sharing only a
+ * secondary source (two fields that both say placeholder="Search") is not enough.
+ */
+export function namesMatch(base: Fingerprint, now: Fingerprint): boolean {
+  if (!base.name || !now.name) return false;
+  const bn = stripCount(base.name), nn = stripCount(now.name);
+  if (bn === nn) return true;
+  return (base.altNames || []).includes(nn) || (now.altNames || []).includes(bn);
+}
 
 /**
  * Decide whether `now` is the same user-facing element as `base`.
@@ -67,12 +82,16 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
   if (base.name) {
     const sim = jaccard(base.name, now.name);
     parts.push(sim);
-    if (base.name === now.name) {
+    if (namesMatch(base, now)) {
       if (base.dupCount > 1 || now.dupCount > 1) {
         // Ambiguous name such as "Edit" in every table row: the row/container decides.
         if (base.container && now.container && base.container !== now.container) {
           reasons.push(`same name "${base.name}" but different container: "${base.container}" -> "${now.container}"`);
           return { verdict: 'different', reasons, score: 0.3 };
+        }
+        if (!base.container && now.dupCount > base.dupCount) {
+          reasons.push(`name "${base.name}" was unique and is now shared by ${now.dupCount} elements; nothing tells them apart`);
+          return { verdict: 'uncertain', reasons, score: 0.5 };
         }
         if (!base.container && base.dupIndex !== now.dupIndex) {
           reasons.push(`name "${base.name}" is shared by ${now.dupCount} elements and the match is #${now.dupIndex + 1}, not #${base.dupIndex + 1}`);
@@ -93,8 +112,16 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
         (base.nameAttr && base.nameAttr === now.nameAttr) ||
         (now.nearLabel && (now.nearLabel === base.name || now.nearLabel === base.label)) ||
         (base.icon && base.icon === now.icon);
+      const slotKept = !!base.container && base.container === now.container && !!base.slot && !!now.slot &&
+        base.slot.index === now.slot.index && base.slot.count === now.slot.count;
+      // A label can be lost; an icon cannot appear from nowhere. A new or different icon in the slot is another control.
+      const iconConflict = !!now.icon && now.icon !== base.icon;
+      if (slotKept && !iconConflict) {
+        reasons.push(`accessible name lost: "${base.name}" -> (none), but same container "${base.container}" and slot; the element lost its label (an accessibility regression)`);
+        return { verdict: 'same', kind: 'name-lost-slot-kept', reasons, score: 0.8 };
+      }
       reasons.push(`accessible name lost: "${base.name}" -> (none)` + (kept ? '; field name, adjacent label or icon still match' : ''));
-      return { verdict: kept ? 'uncertain' : 'different', reasons, score: kept ? 0.6 : 0.2 };
+      return { verdict: kept ? 'uncertain' : 'different', kind: 'name-lost', reasons, score: kept ? 0.6 : 0.2 };
     }
     if (sim >= 0.5 && contextSame) {
       reasons.push(`accessible name changed but overlaps: "${base.name}" -> "${now.name}" (possible copy edit)`);
@@ -105,13 +132,42 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
       return { verdict: 'uncertain', reasons, score: 0.5 };
     }
     reasons.push(`accessible name changed: "${base.name}" -> "${now.name}"`);
-    return { verdict: 'different', reasons, score: sim * 0.5 };
+    return { verdict: 'different', kind: 'name-changed', reasons, score: sim * 0.5 };
   }
 
-  // 4. Icon-only / unnamed elements: rely on icon and context
+  // 4. Icon-only / unnamed elements: rely on icon, container and slot
+  const sameContainer = !!base.container && base.container === now.container;
+  const sameSlot = !!base.slot && !!now.slot && base.slot.index === now.slot.index && base.slot.count === now.slot.count;
+  if (base.icon && now.icon && base.icon !== now.icon) {
+    reasons.push(`icon changed: "${base.icon}" -> "${now.icon}"`);
+    return { verdict: 'different', reasons, score: 0.2 };
+  }
   if (now.name) {
+    // The element gained a label (e.g. aria-label="Delete"). Accept only if nothing else could be meant.
+    // Only the same icon proves it: a removed icon button and a new text button ("Archive")
+    // in the same row also look like "the only button gained a label".
+    if (sameContainer && base.slot?.count === 1 && now.slot?.count === 1 && !!base.icon && base.icon === now.icon) {
+      reasons.push(`unnamed ${base.role || base.tag} gained the label "${now.name}"; same icon and the only ${base.role || base.tag} in ${now.container}`);
+      return { verdict: 'same', reasons, score: 0.85 };
+    }
+    if (sameContainer && base.slot?.count === 1 && now.slot?.count === 1) {
+      reasons.push(`unnamed ${base.role || base.tag} gained the label "${now.name}"; it is the only ${base.role || base.tag} in ${now.container}, but nothing shows it is the same control`);
+      return { verdict: 'uncertain', reasons, score: 0.6 };
+    }
+    if (sameContainer && sameSlot) {
+      reasons.push(`unnamed element gained the label "${now.name}"; same container and slot`);
+      return { verdict: 'uncertain', reasons, score: 0.6 };
+    }
     reasons.push(`unnamed element replaced by a named one: "${now.name}"`);
     return { verdict: 'different', reasons, score: 0.2 };
+  }
+  if (sameContainer && sameSlot) {
+    reasons.push(`unnamed ${base.role || base.tag}, same container "${base.container}" and the same slot (${base.slot.index + 1} of ${base.slot.count})`);
+    return { verdict: 'same', reasons, score: 0.85 };
+  }
+  if (sameContainer && base.slot && now.slot && base.slot.count === now.slot.count && base.slot.index !== now.slot.index) {
+    reasons.push(`unnamed element in the same container but a different slot (${now.slot.index + 1} vs ${base.slot.index + 1})`);
+    return { verdict: 'different', reasons, score: 0.3 };
   }
   if (base.icon && now.icon) {
     if (base.icon !== now.icon) {

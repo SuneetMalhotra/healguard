@@ -1,0 +1,37 @@
+{
+  "apps": [
+    "react/dist",
+    "vue/dist",
+    "svelte/dist",
+    "jquery/dist",
+    "backbone/dist",
+    "elm",
+    "knockoutjs",
+    "dojo"
+  ],
+  "pairs": 56,
+  "cases": 448,
+  "oldSelector": {
+    "correct": 244,
+    "broken": 204
+  },
+  "guardOnRetargeted": {},
+  "guardOnStillCorrect": {
+    "same": 224,
+    "uncertain": 8,
+    "different": 12
+  },
+  "healNeeded": 204,
+  "similarityTop1": {
+    "correct": 204
+  },
+  "healguardGated": {
+    "accepted-correct": 176,
+    "abstained": 23,
+    "rejected": 5
+  },
+  "llmTop1": "skipped",
+  "llmWrongPicksVerifierVerdict": "skipped",
+  "llmCorrectPicksVerifierVerdict": "skipped",
+  "similarityWrongByTarget": {}
+}

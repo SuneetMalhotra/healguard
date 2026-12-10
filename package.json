@@ -1,19 +1,25 @@
 {
   "name": "healguard",
-  "version": "0.1.0",
-  "description": "Catch false heals: verify that a self-healed or repaired UI locator still points at the element the test was written for.",
+  "version": "0.2.0",
+  "description": "Independent verifier for self-healing and AI-repaired UI tests: identity check, propose-verify-abstain healing with optional LLM agents, effect oracle and heal-diff audit.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "healguard": "dist/audit-cli.js"
+  },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "CITATION.cff"
+    "CITATION.cff",
+    "docs",
+    "agents"
   ],
   "scripts": {
     "build": "tsc -p .",
     "test": "npm run build && node --test test/*.test.js",
-    "eval": "npm run build && node eval/run_eval.js"
+    "eval": "npm run build && node eval/run_eval.js",
+    "eval:todomvc": "npm run build && node eval/todomvc_eval.js && node eval/todomvc_release_eval.js && SCENARIO=removed node eval/todomvc_release_eval.js"
   },
   "keywords": [
     "playwright",
@@ -23,7 +29,12 @@
     "flaky-tests",
     "e2e",
     "testing",
-    "false-heal"
+    "false-heal",
+    "ai-agents",
+    "llm",
+    "healenium",
+    "test-repair",
+    "playwright-agents"
   ],
   "author": "Suneet Malhotra",
   "license": "MIT",

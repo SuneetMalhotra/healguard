@@ -1,40 +1,76 @@
 # healguard
 
-**Catch false heals.** When a self-healing tool, a fallback selector or an AI agent "repairs" a broken UI locator, healguard checks that the repaired locator still points at the element the test was written for. If it now points somewhere else, such as Cancel instead of Save, or Bob's row instead of Alice's, the test fails loudly and doesn't pass silently.
+**An independent verifier for self-healing and AI-repaired UI tests.**
+
+Self-healing tools and AI test agents fix broken locators by finding "the most similar element" and re-running the test. When they pick the wrong element, the test passes again and from then on checks the wrong thing. healguard sits between the healer and your test. It checks every heal against a record of what the element *is* to a user, from evidence the healer did not use to pick it. It accepts a heal only when exactly one candidate is verifiably the same element. Otherwise it abstains or rejects, and it explains why.
 
 ```
 FalseHealError: healguard: "profile.save" now resolves to a DIFFERENT element.
   accessible name changed: "save" -> "cancel"
-  If the UI change is intended, re-record with HEALGUARD_MODE=record.
 ```
 
-## Why
+It has four parts:
 
-Self-healing locators fix tests that broke because an id or class changed. The hard case is when the healer finds *an* element but not *the* element. The test passes again, and from then on it checks the wrong behaviour. Practitioners report it (for example, [a Katalon forum thread](https://forum.katalon.com/t/katalon-self-healing-is-picking-the-wrong-element/191950)), and [BrowserStack's docs](https://www.browserstack.com/docs/test-companion/web-testing/test-lifecycle/make-self-heals-permanent) warn that a wrong fix "still passes". It has also been measured: in a study of LLM locator repair on two open-source web apps, about a quarter of repairs passed again while pointing at a different element ([Malhotra, *Journal of Systems and Software*, 2026](https://doi.org/10.1016/j.jss.2026.113157)).
-
-A passing test doesn't show that a heal was correct. healguard adds the missing check.
-
-## How it works
-
-When a locator first works, healguard records a **fingerprint** of what the element *is* to a user, not how it was found:
-
-- role and accessible name (label, `aria-label`, text)
-- form field `name`, link target path and input type
-- the surrounding row, form, dialog or landmark, and the nearest heading
-- for icon-only controls, the icon
-- for repeated names (every row has "Edit"), which row it belongs to
-
-Ids, test ids and layout class names are left out on purpose, because those are what break and get healed. The one exception is icon class names such as `fa-trash`, which are used only as an icon hint.
-
-After a heal, healguard fingerprints the element the healed locator returns and compares it with the recording:
-
-| Verdict | Meaning | Default action |
+| | What it does | Who else does this |
 |---|---|---|
-| `same` | Same role and name in the same context | pass |
-| `uncertain` | Likely the same element, but its label or context changed (for example "Save" became "Save changes") | pass, but listed in the report; fail with `HEALGUARD_STRICT=1` |
-| `different` | A different element: different role, label, row, icon, field or link target | **throw `FalseHealError`** |
+| **Identity check** (`check`, `resolve`) | Fingerprints the element by role, accessible name and its sources, form field, link target, row or container, slot, icon and heading. It flags a healed locator that now points at a different element. | Nobody independently. Vendors verify with the same signals they healed with, or by re-running the test ([research notes](docs/RESEARCH.md)). |
+| **Propose, verify, abstain healer** (`heal`) | Several healers propose candidates: Healenium-style DOM similarity, a semantic healer, and optionally an **LLM agent** (Claude, GPT or any CLI). healguard verifies each candidate. It accepts only an unambiguous verified match. Otherwise it abstains to a human or rejects. | mabl and Tosca use one confidence threshold. Playwright's healer agent checks by re-running the test. |
+| **Effect oracle** (`captureEffect`, `compareEffects`) | A second, behavioural check. The healed action must have the same effect as the recorded one: the same requests, navigation, dialogs, and changes to the accessibility tree. | Not offered by any tool we found. |
+| **Heal-diff audit** (`healguard audit-diff`) | Audits code changes made by AI healers such as Playwright's healer agent, Copilot or Claude Code. It catches fixes that pass by checking less: removed or loosened assertions, skipped or deleted tests, swallowed errors, broadened locators, inflated timeouts. | Not offered by any tool we found. |
 
-healguard doesn't replace your healer. It checks whatever element a healer returns, whether that's a fallback chain, an LLM repair step or vendor self-healing whose result you can read back as a locator. It doesn't include a Healenium integration yet; the evaluation below uses two simple healers written for it.
+Every heal decision is appended to `.healguard/heals.jsonl`, an audit trail you can read with `npx healguard heals`.
+
+## Results
+
+All numbers are reproducible from `eval/`. Raw rows are in `eval/results/`.
+
+### 1. Real applications: the next release (TodoMVC, 14 frameworks)
+
+Each [TodoMVC](https://github.com/tastejs/todomvc) app (React, Vue, Svelte, Preact, jQuery, Backbone, ES6, React-Redux, Elm, Knockout, Mithril, Riot, CanJS, Dojo) gets a realistic release:
+- class names are hashed, CSS-modules style, with the stylesheet rewritten so the page renders the same;
+- ids are renamed, and their labels are updated;
+- the list shows newest first;
+- the filter links are reordered.
+
+All 112 recorded selectors, which use class and `:nth-child` the way people write them, break. Three healers then pick a replacement.
+
+| Healer | Correct picks | **Wrong picks (false heals)** | healguard on the wrong picks | healguard on the correct picks |
+|---|---:|---:|---|---|
+| Positional (recorded fallback) | 56 | **42** | 42/42 flagged `different` | 52 `same`, 4 `uncertain`, **0 blocked** |
+| DOM similarity (Healenium-style) | 99 | **13** | 13/13 flagged `different` | 95 `same`, 4 `uncertain`, **0 blocked** |
+| LLM agent (Claude Sonnet via `claude -p`) | 111 | **0** (1 no answer) | n/a | 107 `same`, 4 `uncertain`, **0 blocked** |
+| **healguard's own propose, verify, abstain pipeline** | **107 accepted, all correct** | **0** | 5 abstained to a human | |
+
+### 2. Real applications: the element was removed
+
+The same release, but the target element is removed, as when a feature is dropped or a button is replaced. The right answer is "don't heal". Any element a healer picks is a false heal.
+
+| Healer | **Healed anyway (false heals)** | healguard's verdict on those heals |
+|---|---:|---|
+| Positional | **72 / 112** | 68 `different`, 4 `uncertain`, 0 `same` |
+| DOM similarity (Healenium-style) | **91 / 112** | 87 `different`, 4 `uncertain`, 0 `same` |
+| LLM agent (Claude Sonnet) | **18 / 112** | 17 `different`, 1 `uncertain`, 0 `same` |
+| **healguard pipeline** | **0 / 112** | 86 rejected, 26 abstained |
+
+This is the case BrowserStack's documentation says its self-healing "can't tell apart" from a changed locator.
+
+### 3. Real applications: framework migration (TodoMVC, 8 frameworks, 56 ordered pairs)
+
+Tests are recorded on one implementation and run on another (for example React to Elm). Across 448 steps, the old CSS-path selector still worked in 244 and broke in 204.
+- **Where the old selector still worked:** healguard agreed it was the same element in 224 of 244 and marked 8 `uncertain`. It raised 12 false alarms (4.9%), mostly on controls whose labels differ between implementations.
+- **Where it broke:** the pipeline accepted 176 heals, all correct. It abstained on 23 and rejected 5. (An unlabelled delete button that gains a label in another implementation is deliberately left to a human: with no matching icon, it can't be told apart from a different button that replaced it.) It accepted **0 wrong heals**.
+
+### 4. Synthetic stress set
+
+Six admin-style pages, six break types (following the design of [Malhotra, *JSS* 2026](https://doi.org/10.1016/j.jss.2026.113157)) and two healers give 312 heals. healguard flagged all 40 false heals and blocked none of the 272 correct ones. It marked 26 of the correct heals `uncertain`.
+
+**Read before relying on these numbers:**
+- TodoMVC is one app written many times; larger apps will be messier.
+- The release changes are applied by a script, not taken from real version history.
+- The identity rules were tuned during this work, and the synthetic set was used for tuning.
+- The LLM agent was strong on breaks that keep the target, and it still healed to a wrong element in 16% of the removed-element cases.
+
+Results on your app are very welcome as issues.
 
 ## Install
 
@@ -42,88 +78,92 @@ healguard doesn't replace your healer. It checks whatever element a healer retur
 npm i -D healguard
 ```
 
-## Use with Playwright Test
+## Use
+
+### 1. Guard any locator (Playwright Test fixture)
 
 ```ts
 // fixtures.ts
 import { test as base } from '@playwright/test';
 import { healguardFixtures } from 'healguard';
 export const test = base.extend(healguardFixtures());
-export { expect } from '@playwright/test';
 ```
 
 ```ts
-// profile.spec.ts
-import { test } from './fixtures';
-
 test('save profile', async ({ page, healguard }) => {
-  await page.goto('/settings/profile');
   const save = await healguard.resolve('profile.save', [
-    page.locator('#save-btn'),                       // the original selector
-    page.locator('[data-testid="save-profile"]'),    // fallbacks, in order
-    page.locator('form .btn-primary'),
+    page.locator('#save-btn'),                      // original selector
+    page.locator('[data-testid="save-profile"]'),   // fallbacks, in order
   ]);
   await save.click();
 });
 ```
 
-If you already use a healer, check whatever it returns:
-
-```ts
-const healed = await myHealer.find(page, '#save-btn');   // any healer
-await healguard.check('profile.save', healed, /* healed */ true);
-```
-
-### Modes
-
 | `HEALGUARD_MODE` | Behaviour |
 |---|---|
-| `auto` (default) | Records keys it hasn't seen and verifies keys it has. It never records a fallback: if the original selector doesn't match (after waiting up to `primaryTimeout`, 2 s), an unknown key fails rather than being recorded wrongly. |
-| `record` | Re-records every key. Use this after an intended UI change. |
-| `verify` | Never writes. Fails on unknown keys. Use this in CI. |
+| `auto` (default) | Records unknown keys and verifies known ones. It never records a fallback as the reference. |
+| `record` | Re-records every key after an intended UI change. |
+| `verify` | Never writes. Use this in CI. |
 
-Fingerprints are saved in `.healguard/baseline.json`. Commit that file. Each run writes `.healguard/report*.json` with every check, heal and verdict.
-
-### Without the fixture
+### 2. Verified healing, with or without an LLM agent
 
 ```ts
-import { HealGuard } from 'healguard';
-const guard = new HealGuard({ baselineFile: '.healguard/baseline.json' });
-await guard.check('login.submit', page.getByRole('button', { name: 'Sign in' }));
-guard.flush();
+import { HealGuard, llmProposer, similarityProposer, semanticProposer, CommandClient, AnthropicClient } from 'healguard';
+
+const guard = new HealGuard();
+const decision = await guard.heal(page, 'profile.save', {
+  proposers: [similarityProposer, semanticProposer, llmProposer(new CommandClient('claude -p'))],
+  intent: 'save the profile form',
+  oldSelector: '#save-btn',
+});
+// decision.status: 'accepted' | 'abstained' | 'rejected'
+// decision.selector: where the accepted element is now
+// decision.suggestedLocator: e.g. page.getByRole('row').filter({ hasText: 'bob' }).getByRole('button', { name: /^edit$/i })
 ```
 
-## Evaluation
+Available LLM clients:
+- `AnthropicClient`, which uses `ANTHROPIC_API_KEY`;
+- `OpenAICompatibleClient`, which works with OpenAI, Ollama or any compatible server;
+- `CommandClient`, which runs any CLI that reads a prompt on stdin (`claude -p`, `llm`, `ollama run`).
 
-`npm run eval` reproduces these numbers. Six small admin-style pages (settings form, users table, icon toolbar, sidebar nav, confirm dialog, login) contain 26 targets. Each target's recorded selector is broken in six ways:
+The LLM agent is given what real LLM healers get: the old selector, the old element's HTML, the step intent and the page's candidates. It is **not** given healguard's fingerprint, so its vote is independent of the verifier.
 
-- bands 1–5 follow the break design of the JSS study: rename hook, rename id/test id, wrap in containers, retext siblings, strip attributes
-- band 6 reorders the repeating group the target belongs to
+### 3. Check the effect, not just the element
 
-Two healers then pick a replacement: a Healenium-style similarity healer and a positional "nth element" healer. A hidden JS marker (not an attribute) records the true element.
+```ts
+import { captureEffect, compareEffects } from 'healguard';
+const base = await captureEffect(page, () => page.locator('#save').click());      // on a known-good build
+const now  = await captureEffect(page, () => healedLocator.click());              // after a heal
+compareEffects(base, now); // { verdict: 'different', reasons: ['expected request POST /api/profile did not happen', ...] }
+```
 
-| | Heals | Correct heals | False heals | False heals caught (`different`) | Correct heals passed (`same`) | Correct heals flagged `uncertain` | Correct heals blocked (`different`) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Similarity healer | 156 | 132 | 24 | **24** | 118 | 14 | 0 |
-| Positional healer | 156 | 140 | 16 | **16** | 123 | 17 | 0 |
-| **All** | 312 | 272 | 40 | **40 (100%)** | 241 | 31 (11%) | **0** |
+See [docs/EFFECTS.md](docs/EFFECTS.md).
 
-The false heals came from container wrapping (13), stripped attributes (8) and reordered rows or lists (19), which are the changes that move a similarity or position match onto a neighbour.
+### 4. Audit what an AI healer changed
 
-**Limits. Read before you rely on the numbers:**
+```bash
+npx healguard audit-diff --git main...HEAD     # exit 1 on any high-severity finding
+npx healguard heals                            # what was healed, what needs review
+```
 
-- The evaluation scores `compare()` only. `resolve`, `check`, the modes and the fixture are covered by unit tests, not by the evaluation.
-- The pages are small and synthetic, and the rules were tuned on this same set. Treat 40/40 as an upper bound, not a field result. Validation on real application releases is the next step. Results on your app are welcome as issues.
-- Icon-only controls without any icon hint, and copy changes, come out `uncertain`. Run with `HEALGUARD_STRICT=1` if you'd rather fail on those.
-- healguard checks identity, not behaviour. A correct element that now does something different is out of scope.
+See [docs/AUDIT.md](docs/AUDIT.md) for the rules. For Playwright's healer agent, [`agents/healguard-healer.agent.md`](agents/healguard-healer.agent.md) adds these checks to its loop.
 
-## Related work and citation
+## How identity is decided
 
-The identity-oracle idea and the false-heal measurements come from:
+A heal is accepted only when the candidate:
+- has the same role;
+- matches on name: the names are equal, ignoring a trailing "(3)" count, or one element's name is among the other's name sources (`aria-label`, the label, `placeholder`, `title`, the text). Two fields that share only a placeholder do not match;
+- keeps the same form field or link target (hash routes are compared by route);
+- sits in the same row or container, and in the same slot within it;
+- for unnamed controls, has the same icon or the same container slot.
+
+A candidate that matches an old neighbour's name, such as Cancel next to Save, is never treated as a relabel. Ids, test ids and layout classes are not part of identity, because those are exactly what change.
+
+## Research
+
+See [docs/RESEARCH.md](docs/RESEARCH.md) for how Healenium, BrowserStack, Katalon, Testim, mabl, Applitools, Tosca, Playwright's healer agent, Stagehand, Momentic and recent academic work heal, and what none of them verify. The false-heal measurements that motivated healguard:
 
 > S. Malhotra, "LLM self-healing of web locators as assisted triage," *Journal of Systems and Software*, 2026. doi:[10.1016/j.jss.2026.113157](https://doi.org/10.1016/j.jss.2026.113157)
-
-If you use healguard in research, please cite the paper (see `CITATION.cff`).
 
 ## License
 

@@ -7,8 +7,8 @@
     "falseHealCaught_different": 40,
     "falseHealFlagged_uncertain": 0,
     "falseHealMissed_same": 0,
-    "correctHealPassed_same": 241,
-    "correctHealFlagged_uncertain": 31,
+    "correctHealPassed_same": 246,
+    "correctHealFlagged_uncertain": 26,
     "correctHealBlocked_different": 0
   },
   "similarity": {
@@ -31,8 +31,8 @@
     "falseHealCaught_different": 16,
     "falseHealFlagged_uncertain": 0,
     "falseHealMissed_same": 0,
-    "correctHealPassed_same": 123,
-    "correctHealFlagged_uncertain": 17,
+    "correctHealPassed_same": 128,
+    "correctHealFlagged_uncertain": 12,
     "correctHealBlocked_different": 0
   },
   "band:rename-hook": {
@@ -91,8 +91,8 @@
     "falseHealCaught_different": 8,
     "falseHealFlagged_uncertain": 0,
     "falseHealMissed_same": 0,
-    "correctHealPassed_same": 35,
-    "correctHealFlagged_uncertain": 9,
+    "correctHealPassed_same": 40,
+    "correctHealFlagged_uncertain": 4,
     "correctHealBlocked_different": 0
   },
   "band:reorder-siblings": {
