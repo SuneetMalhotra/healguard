@@ -1,0 +1,46 @@
+{
+  "name": "healguard",
+  "version": "0.1.0",
+  "description": "Catch false heals: verify that a self-healed or repaired UI locator still points at the element the test was written for.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CITATION.cff"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/*.test.js",
+    "eval": "npm run build && node eval/run_eval.js"
+  },
+  "keywords": [
+    "playwright",
+    "self-healing",
+    "test-automation",
+    "locator",
+    "flaky-tests",
+    "e2e",
+    "testing",
+    "false-heal"
+  ],
+  "author": "Suneet Malhotra",
+  "license": "MIT",
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

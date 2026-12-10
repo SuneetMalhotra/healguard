@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use healguard in research, please cite the paper below."
+title: "healguard: detect false heals in self-healing UI test locators"
+authors:
+  - family-names: Malhotra
+    given-names: Suneet
+    orcid: "https://orcid.org/0009-0003-8707-9590"
+license: MIT
+repository-code: "https://github.com/SuneetMalhotra/healguard"
+preferred-citation:
+  type: article
+  title: "LLM self-healing of web locators as assisted triage"
+  authors:
+    - family-names: Malhotra
+      given-names: Suneet
+  journal: "Journal of Systems and Software"
+  year: 2026
+  doi: "10.1016/j.jss.2026.113157"
