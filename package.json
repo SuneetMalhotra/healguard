@@ -1,6 +1,6 @@
 {
   "name": "healguard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Independent verifier for self-healing and AI-repaired UI tests: identity check, propose-verify-abstain healing with optional LLM agents, effect oracle and heal-diff audit.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -38,6 +38,14 @@
   ],
   "author": "Suneet Malhotra",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuneetMalhotra/healguard.git"
+  },
+  "homepage": "https://github.com/SuneetMalhotra/healguard#readme",
+  "bugs": {
+    "url": "https://github.com/SuneetMalhotra/healguard/issues"
+  },
   "peerDependencies": {
     "@playwright/test": ">=1.40.0"
   },
