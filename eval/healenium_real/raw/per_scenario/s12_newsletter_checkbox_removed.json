@@ -1,0 +1,92 @@
+[ {
+  "id" : "s12_newsletter_checkbox_removed",
+  "expected" : "fail",
+  "locator" : {
+    "by" : "id",
+    "value" : "newsletter"
+  },
+  "before_fp" : {
+    "tag" : "input",
+    "role" : "checkbox",
+    "name" : "subscribe to newsletter",
+    "text" : "",
+    "type" : "checkbox",
+    "nameAttr" : "newsletter",
+    "hrefPath" : "",
+    "label" : "subscribe to newsletter",
+    "heading" : "preferences",
+    "container" : "form:preferences",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "subscribe to newsletter" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "i accept the terms" ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.14902575957727873,
+      "w" : 0.01015625,
+      "h" : 0.017173051519154558
+    },
+    "dom" : {
+      "id" : "newsletter",
+      "classes" : [ "form-check" ],
+      "attrs" : {
+        "type" : "checkbox",
+        "name" : "newsletter"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<input type=\"checkbox\" id=\"newsletter\" name=\"newsletter\" class=\"form-check\">",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<input type=\"checkbox\" id=\"terms\" name=\"terms\" class=\"form-check\">",
+  "after_fp" : {
+    "tag" : "input",
+    "role" : "checkbox",
+    "name" : "i accept the terms",
+    "text" : "",
+    "type" : "checkbox",
+    "nameAttr" : "terms",
+    "hrefPath" : "",
+    "label" : "i accept the terms",
+    "heading" : "preferences",
+    "container" : "form:preferences",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "i accept the terms" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 1
+    },
+    "peerNames" : [ ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.14902575957727873,
+      "w" : 0.01015625,
+      "h" : 0.017173051519154558
+    },
+    "dom" : {
+      "id" : "terms",
+      "classes" : [ "form-check" ],
+      "attrs" : {
+        "type" : "checkbox",
+        "name" : "terms",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : false
+} ]

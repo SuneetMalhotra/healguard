@@ -1,0 +1,90 @@
+[ {
+  "id" : "s03_save_relabelled_copy_edit",
+  "expected" : "heal",
+  "locator" : {
+    "by" : "xpath",
+    "value" : "//button[text()='Save draft']"
+  },
+  "before_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "save draft",
+    "text" : "save draft",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "new post",
+    "container" : "section:editor",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "save draft" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "publish" ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.2031869220607662,
+      "w" : 0.06934814453125,
+      "h" : 0.04095112285336856
+    },
+    "dom" : {
+      "id" : "save",
+      "classes" : [ "btn", "btn-secondary" ],
+      "attrs" : {
+        "type" : "button"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<button id=\"save\" class=\"btn btn-secondary\" type=\"button\">Save draft</button>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<button id=\"save\" class=\"btn btn-secondary\" type=\"button\">Save as draft</button>",
+  "after_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "save as draft",
+    "text" : "save as draft",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "new post",
+    "container" : "section:editor",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "save as draft" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "publish" ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.2031869220607662,
+      "w" : 0.0847900390625,
+      "h" : 0.043593130779392336
+    },
+    "dom" : {
+      "id" : "save",
+      "classes" : [ "btn", "btn-secondary" ],
+      "attrs" : {
+        "type" : "button",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : true
+} ]

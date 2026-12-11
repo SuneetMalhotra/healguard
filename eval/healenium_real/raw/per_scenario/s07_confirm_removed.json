@@ -1,0 +1,90 @@
+[ {
+  "id" : "s07_confirm_removed",
+  "expected" : "fail",
+  "locator" : {
+    "by" : "id",
+    "value" : "confirm-btn"
+  },
+  "before_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "confirm order",
+    "text" : "confirm order",
+    "type" : "submit",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "review order",
+    "container" : "form:checkout",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "confirm order" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "cancel" ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.19526089828269486,
+      "w" : 0.08553466796875,
+      "h" : 0.04095112285336856
+    },
+    "dom" : {
+      "id" : "confirm-btn",
+      "classes" : [ "btn", "btn-primary" ],
+      "attrs" : {
+        "type" : "submit"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<button id=\"confirm-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<button id=\"cancel-btn\" class=\"btn btn-secondary\" type=\"button\">Cancel</button>",
+  "after_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "cancel",
+    "text" : "cancel",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "review order",
+    "container" : "form:checkout",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "cancel" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 1
+    },
+    "peerNames" : [ ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.19526089828269486,
+      "w" : 0.055859375,
+      "h" : 0.043593130779392336
+    },
+    "dom" : {
+      "id" : "cancel-btn",
+      "classes" : [ "btn", "btn-secondary" ],
+      "attrs" : {
+        "type" : "button",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : false
+} ]

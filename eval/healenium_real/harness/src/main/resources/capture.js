@@ -1,0 +1,229 @@
+// generated from healguard@0.2.0 dist/fingerprint.js captureInPage
+var captureInPage = function captureInPage(el) {
+    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 200);
+    const implicitRole = (e) => {
+        const explicit = e.getAttribute('role');
+        if (explicit)
+            return explicit.split(' ')[0];
+        const tag = e.tagName.toLowerCase();
+        const type = (e.getAttribute('type') || '').toLowerCase();
+        if (tag === 'button')
+            return 'button';
+        if (tag === 'a' && e.hasAttribute('href'))
+            return 'link';
+        if (tag === 'input') {
+            if (['button', 'submit', 'reset', 'image'].includes(type))
+                return 'button';
+            if (type === 'checkbox')
+                return 'checkbox';
+            if (type === 'radio')
+                return 'radio';
+            if (type === 'range')
+                return 'slider';
+            if (type === 'search')
+                return 'searchbox';
+            return 'textbox';
+        }
+        if (tag === 'textarea')
+            return 'textbox';
+        if (tag === 'select')
+            return 'combobox';
+        if (/^h[1-6]$/.test(tag))
+            return 'heading';
+        if (tag === 'img')
+            return 'img';
+        if (tag === 'li')
+            return 'listitem';
+        if (tag === 'tr')
+            return 'row';
+        if (tag === 'td')
+            return 'cell';
+        if (tag === 'nav')
+            return 'navigation';
+        if (tag === 'dialog')
+            return 'dialog';
+        if (tag === 'form')
+            return 'form';
+        return '';
+    };
+    const labelFor = (e) => {
+        const id = e.getAttribute('id');
+        let t = '';
+        if (id) {
+            const l = e.ownerDocument.querySelector(`label[for="${CSS.escape(id)}"]`);
+            if (l)
+                t = l.textContent || '';
+        }
+        if (!t) {
+            const wrap = e.closest('label');
+            if (wrap)
+                t = wrap.textContent || '';
+        }
+        return norm(t);
+    };
+    const accName = (e) => {
+        const lb = e.getAttribute('aria-labelledby');
+        if (lb) {
+            const t = lb.split(/\s+/).map(id => e.ownerDocument.getElementById(id)?.textContent || '').join(' ');
+            if (norm(t))
+                return norm(t);
+        }
+        const al = e.getAttribute('aria-label');
+        if (norm(al))
+            return norm(al);
+        const tag = e.tagName.toLowerCase();
+        if (['input', 'textarea', 'select'].includes(tag)) {
+            const type = (e.getAttribute('type') || '').toLowerCase();
+            if (['button', 'submit', 'reset'].includes(type))
+                return norm(e.value || type);
+            const l = labelFor(e);
+            if (l)
+                return l;
+            if (norm(e.getAttribute('placeholder')))
+                return norm(e.getAttribute('placeholder'));
+        }
+        if (tag === 'img')
+            return norm(e.getAttribute('alt'));
+        const txt = norm(e.innerText ?? e.textContent);
+        if (txt)
+            return txt;
+        const imgAlt = e.querySelector('img[alt]')?.getAttribute('alt');
+        if (norm(imgAlt))
+            return norm(imgAlt);
+        return norm(e.getAttribute('title'));
+    };
+    const iconHint = (e) => {
+        const parts = [];
+        const svgTitle = e.querySelector('svg title');
+        if (svgTitle)
+            parts.push(svgTitle.textContent || '');
+        const use = e.querySelector('use');
+        if (use)
+            parts.push((use.getAttribute('href') || use.getAttribute('xlink:href') || '').replace(/^.*#/, ''));
+        for (const a of ['data-icon', 'data-testid-icon', 'icon', 'name']) {
+            const v = e.querySelector(`[${a}]`)?.getAttribute(a);
+            if (v)
+                parts.push(v);
+        }
+        const ic = e.querySelector('i[class], span[class*="icon"]');
+        if (ic) {
+            const m = (ic.getAttribute('class') || '').match(/(?:fa|icon|bi|mdi|lucide)-([a-z0-9-]+)/i);
+            if (m)
+                parts.push(m[1]);
+        }
+        return norm(parts.join(' '));
+    };
+    const nearestHeading = (e) => {
+        const all = Array.from(e.ownerDocument.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'));
+        let best = '';
+        for (const h of all) {
+            // DOCUMENT_POSITION_FOLLOWING (4): e comes after h
+            if (h.compareDocumentPosition(e) & 4)
+                best = h.textContent || '';
+        }
+        return norm(best);
+    };
+    const containerLabel = (e) => {
+        const c = e.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+        if (!c)
+            return '';
+        const al = c.getAttribute('aria-label');
+        if (al)
+            return norm(c.tagName + ':' + al);
+        const lb = c.getAttribute('aria-labelledby');
+        if (lb)
+            return norm(c.tagName + ':' + lb.split(/\s+/).map(id => c.ownerDocument.getElementById(id)?.textContent || '').join(' '));
+        const legend = c.querySelector('legend');
+        if (legend)
+            return norm(c.tagName + ':' + legend.textContent);
+        const tag = c.tagName.toLowerCase();
+        if (tag === 'tr' || c.getAttribute('role') === 'row' || tag === 'li') {
+            // The row is identified by the text of its other cells (not the cell holding the element).
+            const cells = Array.from(c.querySelectorAll('td,th,[role="cell"],[role="gridcell"]')).filter(x => !x.contains(e));
+            const txt = cells.length
+                ? cells.map(x => x.innerText || x.textContent || '').join(' | ')
+                : (c.innerText || c.textContent || '').replace(e.innerText || e.textContent || '', '');
+            return norm(tag + ':' + txt).slice(0, 120);
+        }
+        return norm(tag);
+    };
+    const ownText = (e) => {
+        let t = '';
+        e.childNodes.forEach(n => { if (n.nodeType === 3)
+            t += n.textContent; });
+        return norm(t) || norm(e.innerText ?? e.textContent);
+    };
+    const nearLabel = (e) => {
+        for (const s of [e.previousElementSibling, e.parentElement?.previousElementSibling]) {
+            if (s && s.tagName === 'LABEL')
+                return norm(s.textContent);
+        }
+        return '';
+    };
+    const role = implicitRole(el);
+    const name = accName(el);
+    const altNames = Array.from(new Set([
+        el.getAttribute('aria-label'), labelFor(el), el.getAttribute('placeholder'), el.getAttribute('title'),
+        el.getAttribute('alt'), el.value && ['button', 'submit', 'reset'].includes((el.getAttribute('type') || '').toLowerCase()) ? el.value : '',
+        el.innerText ?? el.textContent, name,
+    ].map(x => norm(x).replace(/\s*\(\d+\)$/, '')).filter(x => x.length >= 2)));
+    const containerEl = el.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+    const sameRoleInContainer = containerEl ? Array.from(containerEl.querySelectorAll('*')).filter(c => implicitRole(c) === role) : [el];
+    const slot = { index: Math.max(0, sameRoleInContainer.indexOf(el)), count: sameRoleInContainer.length };
+    const peerScope = containerEl || el.parentElement?.parentElement || el.ownerDocument.body;
+    const peerNames = Array.from(new Set(Array.from(peerScope.querySelectorAll('*'))
+        .filter(c => c !== el && implicitRole(c) === role).map(c => accName(c)).filter(Boolean))).slice(0, 20);
+    const doc = el.ownerDocument;
+    const candidates = Array.from(doc.querySelectorAll('*')).filter(c => implicitRole(c) === role && accName(c) === name);
+    const r = el.getBoundingClientRect();
+    const vw = doc.defaultView?.innerWidth || 1, vh = doc.defaultView?.innerHeight || 1;
+    const href = el.getAttribute('href') || '';
+    let hrefPath = '';
+    try {
+        if (href) {
+            const u = new URL(href, doc.baseURI);
+            const here = new URL(doc.baseURI);
+            // In-page hash routes (#/active, #!/active) are compared by route, not by where the app is hosted.
+            hrefPath = u.hash && u.origin + u.pathname === here.origin + here.pathname
+                ? '#' + u.hash.replace(/^#!?\/?/, '/')
+                : u.pathname;
+        }
+    }
+    catch {
+        hrefPath = href;
+    }
+    return {
+        tag: el.tagName.toLowerCase(),
+        role,
+        name,
+        text: ownText(el),
+        type: norm(el.getAttribute('type')),
+        nameAttr: norm(el.getAttribute('name')),
+        hrefPath,
+        label: labelFor(el),
+        heading: nearestHeading(el),
+        container: containerLabel(el),
+        dupIndex: Math.max(0, candidates.indexOf(el)),
+        dupCount: candidates.length,
+        icon: iconHint(el),
+        nearLabel: nearLabel(el),
+        altNames,
+        slot,
+        peerNames,
+        box: { x: r.x / vw, y: r.y / vh, w: r.width / vw, h: r.height / vh },
+        dom: (() => {
+            const attrs = {};
+            for (const a of Array.from(el.attributes)) {
+                if (a.name === 'id' || a.name === 'class' || a.name.startsWith('data-hg'))
+                    continue;
+                attrs[a.name] = (a.value || '').slice(0, 80);
+            }
+            let depth = 0;
+            for (let p = el.parentElement; p; p = p.parentElement)
+                depth++;
+            const sibs = el.parentElement ? Array.from(el.parentElement.children).filter(c => c.tagName === el.tagName) : [el];
+            return { id: el.id || '', classes: Array.from(el.classList).slice(0, 12), attrs, depth, siblingIndex: sibs.indexOf(el), parentTag: (el.parentElement?.tagName || '').toLowerCase() };
+        })(),
+    };
+};
+return JSON.stringify(captureInPage(arguments[0]));

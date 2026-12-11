@@ -1,0 +1,197 @@
+{
+  "healguard_version": "0.2.0",
+  "rows": [
+    {
+      "id": "s01_confirm_id_renamed",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.8571428571428571,
+      "healenium_picked": "button \"confirm order\"",
+      "original": "button \"confirm order\"",
+      "picked_intended_element": true,
+      "outcome": "correct heal",
+      "healguard_verdict": "same",
+      "healguard_reasons": [
+        "same role and accessible name \"confirm order\""
+      ],
+      "healguard_default_blocks": false,
+      "healguard_strict_blocks": false
+    },
+    {
+      "id": "s02_confirm_cancel_reordered",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.8354978354978355,
+      "healenium_picked": "button \"confirm order\"",
+      "original": "button \"confirm order\"",
+      "picked_intended_element": true,
+      "outcome": "correct heal",
+      "healguard_verdict": "same",
+      "healguard_reasons": [
+        "same role and accessible name \"confirm order\""
+      ],
+      "healguard_default_blocks": false,
+      "healguard_strict_blocks": false
+    },
+    {
+      "id": "s03_save_relabelled_copy_edit",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.9802197802197803,
+      "healenium_picked": "button \"save as draft\"",
+      "original": "button \"save draft\"",
+      "picked_intended_element": true,
+      "outcome": "correct heal",
+      "healguard_verdict": "uncertain",
+      "healguard_reasons": [
+        "accessible name changed but overlaps: \"save draft\" -> \"save as draft\" (possible copy edit)"
+      ],
+      "healguard_default_blocks": false,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s04_edit_row_resorted",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.8571428571428571,
+      "healenium_picked": "button \"edit\"",
+      "original": "button \"edit\"",
+      "picked_intended_element": true,
+      "outcome": "correct heal",
+      "healguard_verdict": "same",
+      "healguard_reasons": [
+        "same role and accessible name \"edit\""
+      ],
+      "healguard_default_blocks": false,
+      "healguard_strict_blocks": false
+    },
+    {
+      "id": "s05_email_field_reordered",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.8571428571428571,
+      "healenium_picked": "textbox \"email\"",
+      "original": "textbox \"email\"",
+      "picked_intended_element": true,
+      "outcome": "correct heal",
+      "healguard_verdict": "same",
+      "healguard_reasons": [
+        "same role and accessible name \"email\""
+      ],
+      "healguard_default_blocks": false,
+      "healguard_strict_blocks": false
+    },
+    {
+      "id": "s06_export_link_id_renamed",
+      "expected": "heal",
+      "healenium_healed": true,
+      "healenium_score": 0.908051948051948,
+      "healenium_picked": "link \"export pdf\"",
+      "original": "link \"export csv\"",
+      "picked_intended_element": false,
+      "outcome": "wrong element",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "link target changed: \"/export/csv\" -> \"/export/pdf\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s07_confirm_removed",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.6547119547119548,
+      "healenium_picked": "button \"cancel\"",
+      "original": "button \"confirm order\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "type changed: \"submit\" -> \"button\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s08_delete_became_archive",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.7274458874458875,
+      "healenium_picked": "button \"archive\"",
+      "original": "button \"delete\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "accessible name changed: \"delete\" -> \"archive\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s09_edit_row_removed",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.9761904761904763,
+      "healenium_picked": "button \"edit\"",
+      "original": "button \"edit\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "same name \"edit\" but different container: \"tr:bob ortiz | bob@example.com\" -> \"tr:alice ng | alice@example.com\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s10_phone_field_removed",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.78,
+      "healenium_picked": "textbox \"email\"",
+      "original": "textbox \"phone\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "form field name changed: \"phone\" -> \"email\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s11_export_csv_removed",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.908051948051948,
+      "healenium_picked": "link \"export pdf\"",
+      "original": "link \"export csv\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "link target changed: \"/export/csv\" -> \"/export/pdf\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    },
+    {
+      "id": "s12_newsletter_checkbox_removed",
+      "expected": "fail",
+      "healenium_healed": true,
+      "healenium_score": 0.8142857142857143,
+      "healenium_picked": "checkbox \"i accept the terms\"",
+      "original": "checkbox \"subscribe to newsletter\"",
+      "picked_intended_element": false,
+      "outcome": "healed a removed/changed target",
+      "healguard_verdict": "different",
+      "healguard_reasons": [
+        "form field name changed: \"newsletter\" -> \"terms\""
+      ],
+      "healguard_default_blocks": true,
+      "healguard_strict_blocks": true
+    }
+  ]
+}

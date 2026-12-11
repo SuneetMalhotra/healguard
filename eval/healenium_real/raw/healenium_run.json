@@ -1,0 +1,1323 @@
+[
+  {
+    "id": "s01_confirm_id_renamed",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "confirm order",
+      "text": "confirm order",
+      "type": "submit",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "confirm order"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "cancel"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.19526089828269486,
+        "w": 0.08553466796875,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "confirm-btn",
+        "classes": [
+          "btn",
+          "btn-primary"
+        ],
+        "attrs": {
+          "type": "submit"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<button id=\"confirm-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"place-order-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "confirm order",
+      "text": "confirm order",
+      "type": "submit",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "confirm order"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "cancel"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.19526089828269486,
+        "w": 0.08709716796875,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "place-order-btn",
+        "classes": [
+          "btn",
+          "btn-primary"
+        ],
+        "attrs": {
+          "type": "submit",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": true,
+    "hlm_healing_result": [
+      {
+        "score": 0.8571428571428571,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#place-order-btn\"}"
+      }
+    ]
+  },
+  {
+    "id": "s02_confirm_cancel_reordered",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "confirm order",
+      "text": "confirm order",
+      "type": "submit",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "confirm order"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "cancel"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.19526089828269486,
+        "w": 0.08553466796875,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "confirm-btn",
+        "classes": [
+          "btn",
+          "btn-primary"
+        ],
+        "attrs": {
+          "type": "submit"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<button id=\"confirm-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"place-order-btn\" class=\"btn btn-primary btn-lg\" type=\"submit\">Confirm order</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "confirm order",
+      "text": "confirm order",
+      "type": "submit",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "confirm order"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "cancel"
+      ],
+      "box": {
+        "x": 0.08590087890625,
+        "y": 0.19526089828269486,
+        "w": 0.08709716796875,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "place-order-btn",
+        "classes": [
+          "btn",
+          "btn-primary",
+          "btn-lg"
+        ],
+        "attrs": {
+          "type": "submit",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 1,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": true,
+    "hlm_healing_result": [
+      {
+        "score": 0.8354978354978355,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#place-order-btn\"}"
+      }
+    ]
+  },
+  {
+    "id": "s03_save_relabelled_copy_edit",
+    "expected": "heal",
+    "locator": {
+      "by": "xpath",
+      "value": "//button[text()='Save draft']"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "save draft",
+      "text": "save draft",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "new post",
+      "container": "section:editor",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "save draft"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "publish"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.2031869220607662,
+        "w": 0.06934814453125,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "save",
+        "classes": [
+          "btn",
+          "btn-secondary"
+        ],
+        "attrs": {
+          "type": "button"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<button id=\"save\" class=\"btn btn-secondary\" type=\"button\">Save draft</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"save\" class=\"btn btn-secondary\" type=\"button\">Save as draft</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "save as draft",
+      "text": "save as draft",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "new post",
+      "container": "section:editor",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "save as draft"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "publish"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.2031869220607662,
+        "w": 0.0847900390625,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "save",
+        "classes": [
+          "btn",
+          "btn-secondary"
+        ],
+        "attrs": {
+          "type": "button",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": true,
+    "hlm_healing_result": [
+      {
+        "score": 0.9802197802197803,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#save\"}"
+      }
+    ]
+  },
+  {
+    "id": "s04_edit_row_resorted",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "edit-2"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "edit",
+      "text": "edit",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "users",
+      "container": "tr:bob ortiz | bob@example.com",
+      "dupIndex": 1,
+      "dupCount": 3,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "edit"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "remove"
+      ],
+      "box": {
+        "x": 0.23028564453125,
+        "y": 0.2520640686922061,
+        "w": 0.0398193359375,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "edit-2",
+        "classes": [
+          "btn",
+          "btn-sm"
+        ],
+        "attrs": {
+          "type": "button"
+        },
+        "depth": 7,
+        "siblingIndex": 0,
+        "parentTag": "td"
+      }
+    },
+    "before_html": "<button id=\"edit-2\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"edit-user-u102\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "edit",
+      "text": "edit",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "users",
+      "container": "tr:bob ortiz | bob@example.com",
+      "dupIndex": 0,
+      "dupCount": 3,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "edit"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "remove"
+      ],
+      "box": {
+        "x": 0.23028564453125,
+        "y": 0.18733487450462352,
+        "w": 0.0413818359375,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "edit-user-u102",
+        "classes": [
+          "btn",
+          "btn-sm"
+        ],
+        "attrs": {
+          "type": "button",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 7,
+        "siblingIndex": 0,
+        "parentTag": "td"
+      }
+    },
+    "picked_intended_element": true,
+    "hlm_healing_result": [
+      {
+        "score": 0.8571428571428571,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#edit-user-u102\"}"
+      }
+    ]
+  },
+  {
+    "id": "s05_email_field_reordered",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "email"
+    },
+    "before_fp": {
+      "tag": "input",
+      "role": "textbox",
+      "name": "email",
+      "text": "",
+      "type": "email",
+      "nameAttr": "email",
+      "hrefPath": "",
+      "label": "email",
+      "heading": "contact details",
+      "container": "form:contact details",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "email",
+      "altNames": [
+        "email"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "phone"
+      ],
+      "box": {
+        "x": 0.0534912109375,
+        "y": 0.14506274768824307,
+        "w": 0.14453125,
+        "h": 0.02774108322324967
+      },
+      "dom": {
+        "id": "email",
+        "classes": [
+          "form-control"
+        ],
+        "attrs": {
+          "name": "email",
+          "type": "email"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<input id=\"email\" name=\"email\" type=\"email\" class=\"form-control\">",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<input id=\"f-contact-b\" name=\"email\" type=\"email\" class=\"form-control\">",
+    "after_fp": {
+      "tag": "input",
+      "role": "textbox",
+      "name": "email",
+      "text": "",
+      "type": "email",
+      "nameAttr": "email",
+      "hrefPath": "",
+      "label": "email",
+      "heading": "contact details",
+      "container": "form:contact details",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "email",
+      "altNames": [
+        "email"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "phone"
+      ],
+      "box": {
+        "x": 0.0534912109375,
+        "y": 0.17280383091149273,
+        "w": 0.14609375,
+        "h": 0.03038309114927345
+      },
+      "dom": {
+        "id": "f-contact-b",
+        "classes": [
+          "form-control"
+        ],
+        "attrs": {
+          "name": "email",
+          "type": "email",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": true,
+    "hlm_healing_result": [
+      {
+        "score": 0.8571428571428571,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"input#f-contact-b\"}"
+      }
+    ]
+  },
+  {
+    "id": "s06_export_link_id_renamed",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "export-csv"
+    },
+    "before_fp": {
+      "tag": "a",
+      "role": "link",
+      "name": "export csv",
+      "text": "export csv",
+      "type": "",
+      "nameAttr": "",
+      "hrefPath": "/export/csv",
+      "label": "",
+      "heading": "monthly report",
+      "container": "section:reports",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "export csv"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "export pdf"
+      ],
+      "box": {
+        "x": 0.01875,
+        "y": 0.18997688243064728,
+        "w": 0.0653076171875,
+        "h": 0.022457067371202115
+      },
+      "dom": {
+        "id": "export-csv",
+        "classes": [
+          "export-link"
+        ],
+        "attrs": {
+          "href": "/export/csv"
+        },
+        "depth": 4,
+        "siblingIndex": 0,
+        "parentTag": "section"
+      }
+    },
+    "before_html": "<a id=\"export-csv\" class=\"export-link\" href=\"/export/csv\">Export CSV</a>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<a id=\"export-pdf\" class=\"export-link\" href=\"/export/pdf\">Export PDF</a>",
+    "after_fp": {
+      "tag": "a",
+      "role": "link",
+      "name": "export pdf",
+      "text": "export pdf",
+      "type": "",
+      "nameAttr": "",
+      "hrefPath": "/export/pdf",
+      "label": "",
+      "heading": "monthly report",
+      "container": "section:reports",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "export pdf"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "export csv"
+      ],
+      "box": {
+        "x": 0.08753662109375,
+        "y": 0.18601387054161161,
+        "w": 0.069287109375,
+        "h": 0.03038309114927345
+      },
+      "dom": {
+        "id": "export-pdf",
+        "classes": [
+          "export-link"
+        ],
+        "attrs": {
+          "href": "/export/pdf",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 4,
+        "siblingIndex": 1,
+        "parentTag": "section"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.908051948051948,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"a#export-pdf\"}"
+      }
+    ]
+  },
+  {
+    "id": "s07_confirm_removed",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "confirm order",
+      "text": "confirm order",
+      "type": "submit",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "confirm order"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "cancel"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.19526089828269486,
+        "w": 0.08553466796875,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "confirm-btn",
+        "classes": [
+          "btn",
+          "btn-primary"
+        ],
+        "attrs": {
+          "type": "submit"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<button id=\"confirm-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"cancel-btn\" class=\"btn btn-secondary\" type=\"button\">Cancel</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "cancel",
+      "text": "cancel",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "review order",
+      "container": "form:checkout",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "cancel"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 1
+      },
+      "peerNames": [],
+      "box": {
+        "x": 0.021875,
+        "y": 0.19526089828269486,
+        "w": 0.055859375,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "cancel-btn",
+        "classes": [
+          "btn",
+          "btn-secondary"
+        ],
+        "attrs": {
+          "type": "button",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.6547119547119548,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#cancel-btn\"}"
+      }
+    ]
+  },
+  {
+    "id": "s08_delete_became_archive",
+    "expected": "fail",
+    "locator": {
+      "by": "xpath",
+      "value": "//button[text()='Delete']"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "delete",
+      "text": "delete",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "new post",
+      "container": "section:editor",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "delete"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "save draft"
+      ],
+      "box": {
+        "x": 0.1009521484375,
+        "y": 0.2031869220607662,
+        "w": 0.0519775390625,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "delete",
+        "classes": [
+          "btn",
+          "btn-danger"
+        ],
+        "attrs": {
+          "type": "button"
+        },
+        "depth": 5,
+        "siblingIndex": 1,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<button id=\"delete\" class=\"btn btn-danger\" type=\"button\">Delete</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"archive\" class=\"btn btn-warning\" type=\"button\">Archive</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "archive",
+      "text": "archive",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "new post",
+      "container": "section:editor",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "archive"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "save draft"
+      ],
+      "box": {
+        "x": 0.1009521484375,
+        "y": 0.2031869220607662,
+        "w": 0.05816650390625,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "archive",
+        "classes": [
+          "btn",
+          "btn-warning"
+        ],
+        "attrs": {
+          "type": "button",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 1,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.7274458874458875,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#archive\"}"
+      }
+    ]
+  },
+  {
+    "id": "s09_edit_row_removed",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "edit-2"
+    },
+    "before_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "edit",
+      "text": "edit",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "users",
+      "container": "tr:bob ortiz | bob@example.com",
+      "dupIndex": 1,
+      "dupCount": 3,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "edit"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "remove"
+      ],
+      "box": {
+        "x": 0.23028564453125,
+        "y": 0.2520640686922061,
+        "w": 0.0398193359375,
+        "h": 0.04095112285336856
+      },
+      "dom": {
+        "id": "edit-2",
+        "classes": [
+          "btn",
+          "btn-sm"
+        ],
+        "attrs": {
+          "type": "button"
+        },
+        "depth": 7,
+        "siblingIndex": 0,
+        "parentTag": "td"
+      }
+    },
+    "before_html": "<button id=\"edit-2\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<button id=\"edit-1\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+    "after_fp": {
+      "tag": "button",
+      "role": "button",
+      "name": "edit",
+      "text": "edit",
+      "type": "button",
+      "nameAttr": "",
+      "hrefPath": "",
+      "label": "",
+      "heading": "users",
+      "container": "tr:alice ng | alice@example.com",
+      "dupIndex": 0,
+      "dupCount": 2,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "edit"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "remove"
+      ],
+      "box": {
+        "x": 0.23028564453125,
+        "y": 0.18733487450462352,
+        "w": 0.0413818359375,
+        "h": 0.043593130779392336
+      },
+      "dom": {
+        "id": "edit-1",
+        "classes": [
+          "btn",
+          "btn-sm"
+        ],
+        "attrs": {
+          "type": "button",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 7,
+        "siblingIndex": 0,
+        "parentTag": "td"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.9761904761904763,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"button#edit-1\"}"
+      }
+    ]
+  },
+  {
+    "id": "s10_phone_field_removed",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "phone"
+    },
+    "before_fp": {
+      "tag": "input",
+      "role": "textbox",
+      "name": "phone",
+      "text": "",
+      "type": "tel",
+      "nameAttr": "phone",
+      "hrefPath": "",
+      "label": "phone",
+      "heading": "contact details",
+      "container": "form:contact details",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "phone",
+      "altNames": [
+        "phone"
+      ],
+      "slot": {
+        "index": 1,
+        "count": 2
+      },
+      "peerNames": [
+        "email"
+      ],
+      "box": {
+        "x": 0.0583740234375,
+        "y": 0.17280383091149273,
+        "w": 0.14453125,
+        "h": 0.02774108322324967
+      },
+      "dom": {
+        "id": "phone",
+        "classes": [
+          "form-control"
+        ],
+        "attrs": {
+          "name": "phone",
+          "type": "tel"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<input id=\"phone\" name=\"phone\" type=\"tel\" class=\"form-control\">",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<input id=\"email\" name=\"email\" type=\"email\" class=\"form-control\">",
+    "after_fp": {
+      "tag": "input",
+      "role": "textbox",
+      "name": "email",
+      "text": "",
+      "type": "email",
+      "nameAttr": "email",
+      "hrefPath": "",
+      "label": "email",
+      "heading": "contact details",
+      "container": "form:contact details",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "email",
+      "altNames": [
+        "email"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 1
+      },
+      "peerNames": [],
+      "box": {
+        "x": 0.0534912109375,
+        "y": 0.14506274768824307,
+        "w": 0.14609375,
+        "h": 0.03038309114927345
+      },
+      "dom": {
+        "id": "email",
+        "classes": [
+          "form-control"
+        ],
+        "attrs": {
+          "name": "email",
+          "type": "email",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.78,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"input#email\"}"
+      }
+    ]
+  },
+  {
+    "id": "s11_export_csv_removed",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "export-csv"
+    },
+    "before_fp": {
+      "tag": "a",
+      "role": "link",
+      "name": "export csv",
+      "text": "export csv",
+      "type": "",
+      "nameAttr": "",
+      "hrefPath": "/export/csv",
+      "label": "",
+      "heading": "monthly report",
+      "container": "section:reports",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "export csv"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "export pdf"
+      ],
+      "box": {
+        "x": 0.01875,
+        "y": 0.18997688243064728,
+        "w": 0.0653076171875,
+        "h": 0.022457067371202115
+      },
+      "dom": {
+        "id": "export-csv",
+        "classes": [
+          "export-link"
+        ],
+        "attrs": {
+          "href": "/export/csv"
+        },
+        "depth": 4,
+        "siblingIndex": 0,
+        "parentTag": "section"
+      }
+    },
+    "before_html": "<a id=\"export-csv\" class=\"export-link\" href=\"/export/csv\">Export CSV</a>",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<a id=\"export-pdf\" class=\"export-link\" href=\"/export/pdf\">Export PDF</a>",
+    "after_fp": {
+      "tag": "a",
+      "role": "link",
+      "name": "export pdf",
+      "text": "export pdf",
+      "type": "",
+      "nameAttr": "",
+      "hrefPath": "/export/pdf",
+      "label": "",
+      "heading": "monthly report",
+      "container": "section:reports",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "export pdf"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 1
+      },
+      "peerNames": [],
+      "box": {
+        "x": 0.01875,
+        "y": 0.18601387054161161,
+        "w": 0.069287109375,
+        "h": 0.03038309114927345
+      },
+      "dom": {
+        "id": "export-pdf",
+        "classes": [
+          "export-link"
+        ],
+        "attrs": {
+          "href": "/export/pdf",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 4,
+        "siblingIndex": 0,
+        "parentTag": "section"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.908051948051948,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"a#export-pdf\"}"
+      }
+    ]
+  },
+  {
+    "id": "s12_newsletter_checkbox_removed",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "newsletter"
+    },
+    "before_fp": {
+      "tag": "input",
+      "role": "checkbox",
+      "name": "subscribe to newsletter",
+      "text": "",
+      "type": "checkbox",
+      "nameAttr": "newsletter",
+      "hrefPath": "",
+      "label": "subscribe to newsletter",
+      "heading": "preferences",
+      "container": "form:preferences",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "subscribe to newsletter"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 2
+      },
+      "peerNames": [
+        "i accept the terms"
+      ],
+      "box": {
+        "x": 0.021875,
+        "y": 0.14902575957727873,
+        "w": 0.01015625,
+        "h": 0.017173051519154558
+      },
+      "dom": {
+        "id": "newsletter",
+        "classes": [
+          "form-check"
+        ],
+        "attrs": {
+          "type": "checkbox",
+          "name": "newsletter"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "before_html": "<input type=\"checkbox\" id=\"newsletter\" name=\"newsletter\" class=\"form-check\">",
+    "locator_still_matches_without_healing": false,
+    "healed": true,
+    "after_html": "<input type=\"checkbox\" id=\"terms\" name=\"terms\" class=\"form-check\">",
+    "after_fp": {
+      "tag": "input",
+      "role": "checkbox",
+      "name": "i accept the terms",
+      "text": "",
+      "type": "checkbox",
+      "nameAttr": "terms",
+      "hrefPath": "",
+      "label": "i accept the terms",
+      "heading": "preferences",
+      "container": "form:preferences",
+      "dupIndex": 0,
+      "dupCount": 1,
+      "icon": "",
+      "nearLabel": "",
+      "altNames": [
+        "i accept the terms"
+      ],
+      "slot": {
+        "index": 0,
+        "count": 1
+      },
+      "peerNames": [],
+      "box": {
+        "x": 0.021875,
+        "y": 0.14902575957727873,
+        "w": 0.01015625,
+        "h": 0.017173051519154558
+      },
+      "dom": {
+        "id": "terms",
+        "classes": [
+          "form-check"
+        ],
+        "attrs": {
+          "type": "checkbox",
+          "name": "terms",
+          "style": "border: 3px solid red;"
+        },
+        "depth": 5,
+        "siblingIndex": 0,
+        "parentTag": "div"
+      }
+    },
+    "picked_intended_element": false,
+    "hlm_healing_result": [
+      {
+        "score": 0.8142857142857143,
+        "success_healing": true,
+        "healed_locator": "{\"type\": \"By.cssSelector\", \"value\": \"input#terms\"}"
+      }
+    ]
+  }
+]

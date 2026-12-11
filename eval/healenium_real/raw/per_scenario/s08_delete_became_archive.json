@@ -1,0 +1,90 @@
+[ {
+  "id" : "s08_delete_became_archive",
+  "expected" : "fail",
+  "locator" : {
+    "by" : "xpath",
+    "value" : "//button[text()='Delete']"
+  },
+  "before_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "delete",
+    "text" : "delete",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "new post",
+    "container" : "section:editor",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "delete" ],
+    "slot" : {
+      "index" : 1,
+      "count" : 2
+    },
+    "peerNames" : [ "save draft" ],
+    "box" : {
+      "x" : 0.1009521484375,
+      "y" : 0.2031869220607662,
+      "w" : 0.0519775390625,
+      "h" : 0.04095112285336856
+    },
+    "dom" : {
+      "id" : "delete",
+      "classes" : [ "btn", "btn-danger" ],
+      "attrs" : {
+        "type" : "button"
+      },
+      "depth" : 5,
+      "siblingIndex" : 1,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<button id=\"delete\" class=\"btn btn-danger\" type=\"button\">Delete</button>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<button id=\"archive\" class=\"btn btn-warning\" type=\"button\">Archive</button>",
+  "after_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "archive",
+    "text" : "archive",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "new post",
+    "container" : "section:editor",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "archive" ],
+    "slot" : {
+      "index" : 1,
+      "count" : 2
+    },
+    "peerNames" : [ "save draft" ],
+    "box" : {
+      "x" : 0.1009521484375,
+      "y" : 0.2031869220607662,
+      "w" : 0.05816650390625,
+      "h" : 0.043593130779392336
+    },
+    "dom" : {
+      "id" : "archive",
+      "classes" : [ "btn", "btn-warning" ],
+      "attrs" : {
+        "type" : "button",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 1,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : false
+} ]

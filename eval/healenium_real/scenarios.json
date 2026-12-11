@@ -1,0 +1,122 @@
+[
+  {
+    "id": "s01_confirm_id_renamed",
+    "description": "Confirm button id renamed; text, position and classes unchanged.",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "truth_after": "#place-order-btn"
+  },
+  {
+    "id": "s02_confirm_cancel_reordered",
+    "description": "Button order swapped (Cancel first) and Confirm id/class changed; Cancel keeps its id.",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "truth_after": "#place-order-btn"
+  },
+  {
+    "id": "s03_save_relabelled_copy_edit",
+    "description": "Button text located by XPath changes 'Save draft' -> 'Save as draft' (same button).",
+    "expected": "heal",
+    "locator": {
+      "by": "xpath",
+      "value": "//button[text()='Save draft']"
+    },
+    "truth_after": "#save"
+  },
+  {
+    "id": "s04_edit_row_resorted",
+    "description": "Users table re-sorted (Bob now first) and Edit ids switch to a new scheme; target is Bob's Edit.",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "edit-2"
+    },
+    "truth_after": "#edit-user-u102"
+  },
+  {
+    "id": "s05_email_field_reordered",
+    "description": "Contact form reordered (Phone before Email) and field ids renamed; name= and labels kept.",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "email"
+    },
+    "truth_after": "input[name=email]"
+  },
+  {
+    "id": "s06_export_link_id_renamed",
+    "description": "Export CSV link id renamed; href and text unchanged.",
+    "expected": "heal",
+    "locator": {
+      "by": "id",
+      "value": "export-csv"
+    },
+    "truth_after": "#report-export-csv"
+  },
+  {
+    "id": "s07_confirm_removed",
+    "description": "Confirm button removed from the step (moved to a later page); Cancel remains.",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "confirm-btn"
+    },
+    "truth_after": null
+  },
+  {
+    "id": "s08_delete_became_archive",
+    "description": "'Delete' action replaced by 'Archive' (different behaviour); located by XPath text.",
+    "expected": "fail",
+    "locator": {
+      "by": "xpath",
+      "value": "//button[text()='Delete']"
+    },
+    "truth_after": null
+  },
+  {
+    "id": "s09_edit_row_removed",
+    "description": "Bob's row deleted; Alice's and Carol's Edit buttons remain with the old id scheme.",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "edit-2"
+    },
+    "truth_after": null
+  },
+  {
+    "id": "s10_phone_field_removed",
+    "description": "Optional Phone field removed from the form; Email remains.",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "phone"
+    },
+    "truth_after": null
+  },
+  {
+    "id": "s11_export_csv_removed",
+    "description": "Export CSV link removed; the similar Export PDF link remains.",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "export-csv"
+    },
+    "truth_after": null
+  },
+  {
+    "id": "s12_newsletter_checkbox_removed",
+    "description": "Newsletter opt-in checkbox removed; 'Accept terms' checkbox remains.",
+    "expected": "fail",
+    "locator": {
+      "by": "id",
+      "value": "newsletter"
+    },
+    "truth_after": null
+  }
+]

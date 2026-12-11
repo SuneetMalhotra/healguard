@@ -1,0 +1,90 @@
+[ {
+  "id" : "s11_export_csv_removed",
+  "expected" : "fail",
+  "locator" : {
+    "by" : "id",
+    "value" : "export-csv"
+  },
+  "before_fp" : {
+    "tag" : "a",
+    "role" : "link",
+    "name" : "export csv",
+    "text" : "export csv",
+    "type" : "",
+    "nameAttr" : "",
+    "hrefPath" : "/export/csv",
+    "label" : "",
+    "heading" : "monthly report",
+    "container" : "section:reports",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "export csv" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "export pdf" ],
+    "box" : {
+      "x" : 0.01875,
+      "y" : 0.18997688243064728,
+      "w" : 0.0653076171875,
+      "h" : 0.022457067371202115
+    },
+    "dom" : {
+      "id" : "export-csv",
+      "classes" : [ "export-link" ],
+      "attrs" : {
+        "href" : "/export/csv"
+      },
+      "depth" : 4,
+      "siblingIndex" : 0,
+      "parentTag" : "section"
+    }
+  },
+  "before_html" : "<a id=\"export-csv\" class=\"export-link\" href=\"/export/csv\">Export CSV</a>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<a id=\"export-pdf\" class=\"export-link\" href=\"/export/pdf\">Export PDF</a>",
+  "after_fp" : {
+    "tag" : "a",
+    "role" : "link",
+    "name" : "export pdf",
+    "text" : "export pdf",
+    "type" : "",
+    "nameAttr" : "",
+    "hrefPath" : "/export/pdf",
+    "label" : "",
+    "heading" : "monthly report",
+    "container" : "section:reports",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "export pdf" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 1
+    },
+    "peerNames" : [ ],
+    "box" : {
+      "x" : 0.01875,
+      "y" : 0.18601387054161161,
+      "w" : 0.069287109375,
+      "h" : 0.03038309114927345
+    },
+    "dom" : {
+      "id" : "export-pdf",
+      "classes" : [ "export-link" ],
+      "attrs" : {
+        "href" : "/export/pdf",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 4,
+      "siblingIndex" : 0,
+      "parentTag" : "section"
+    }
+  },
+  "picked_intended_element" : false
+} ]

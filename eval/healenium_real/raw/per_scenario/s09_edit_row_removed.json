@@ -1,0 +1,90 @@
+[ {
+  "id" : "s09_edit_row_removed",
+  "expected" : "fail",
+  "locator" : {
+    "by" : "id",
+    "value" : "edit-2"
+  },
+  "before_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "edit",
+    "text" : "edit",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "users",
+    "container" : "tr:bob ortiz | bob@example.com",
+    "dupIndex" : 1,
+    "dupCount" : 3,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "edit" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "remove" ],
+    "box" : {
+      "x" : 0.23028564453125,
+      "y" : 0.2520640686922061,
+      "w" : 0.0398193359375,
+      "h" : 0.04095112285336856
+    },
+    "dom" : {
+      "id" : "edit-2",
+      "classes" : [ "btn", "btn-sm" ],
+      "attrs" : {
+        "type" : "button"
+      },
+      "depth" : 7,
+      "siblingIndex" : 0,
+      "parentTag" : "td"
+    }
+  },
+  "before_html" : "<button id=\"edit-2\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<button id=\"edit-1\" class=\"btn btn-sm\" type=\"button\">Edit</button>",
+  "after_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "edit",
+    "text" : "edit",
+    "type" : "button",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "users",
+    "container" : "tr:alice ng | alice@example.com",
+    "dupIndex" : 0,
+    "dupCount" : 2,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "edit" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "remove" ],
+    "box" : {
+      "x" : 0.23028564453125,
+      "y" : 0.18733487450462352,
+      "w" : 0.0413818359375,
+      "h" : 0.043593130779392336
+    },
+    "dom" : {
+      "id" : "edit-1",
+      "classes" : [ "btn", "btn-sm" ],
+      "attrs" : {
+        "type" : "button",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 7,
+      "siblingIndex" : 0,
+      "parentTag" : "td"
+    }
+  },
+  "picked_intended_element" : false
+} ]

@@ -1,0 +1,90 @@
+[ {
+  "id" : "s02_confirm_cancel_reordered",
+  "expected" : "heal",
+  "locator" : {
+    "by" : "id",
+    "value" : "confirm-btn"
+  },
+  "before_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "confirm order",
+    "text" : "confirm order",
+    "type" : "submit",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "review order",
+    "container" : "form:checkout",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "confirm order" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "cancel" ],
+    "box" : {
+      "x" : 0.021875,
+      "y" : 0.19526089828269486,
+      "w" : 0.08553466796875,
+      "h" : 0.04095112285336856
+    },
+    "dom" : {
+      "id" : "confirm-btn",
+      "classes" : [ "btn", "btn-primary" ],
+      "attrs" : {
+        "type" : "submit"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<button id=\"confirm-btn\" class=\"btn btn-primary\" type=\"submit\">Confirm order</button>",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<button id=\"place-order-btn\" class=\"btn btn-primary btn-lg\" type=\"submit\">Confirm order</button>",
+  "after_fp" : {
+    "tag" : "button",
+    "role" : "button",
+    "name" : "confirm order",
+    "text" : "confirm order",
+    "type" : "submit",
+    "nameAttr" : "",
+    "hrefPath" : "",
+    "label" : "",
+    "heading" : "review order",
+    "container" : "form:checkout",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "",
+    "altNames" : [ "confirm order" ],
+    "slot" : {
+      "index" : 1,
+      "count" : 2
+    },
+    "peerNames" : [ "cancel" ],
+    "box" : {
+      "x" : 0.08590087890625,
+      "y" : 0.19526089828269486,
+      "w" : 0.08709716796875,
+      "h" : 0.043593130779392336
+    },
+    "dom" : {
+      "id" : "place-order-btn",
+      "classes" : [ "btn", "btn-primary", "btn-lg" ],
+      "attrs" : {
+        "type" : "submit",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 1,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : true
+} ]

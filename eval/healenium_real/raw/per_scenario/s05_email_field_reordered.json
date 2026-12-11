@@ -1,0 +1,92 @@
+[ {
+  "id" : "s05_email_field_reordered",
+  "expected" : "heal",
+  "locator" : {
+    "by" : "id",
+    "value" : "email"
+  },
+  "before_fp" : {
+    "tag" : "input",
+    "role" : "textbox",
+    "name" : "email",
+    "text" : "",
+    "type" : "email",
+    "nameAttr" : "email",
+    "hrefPath" : "",
+    "label" : "email",
+    "heading" : "contact details",
+    "container" : "form:contact details",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "email",
+    "altNames" : [ "email" ],
+    "slot" : {
+      "index" : 0,
+      "count" : 2
+    },
+    "peerNames" : [ "phone" ],
+    "box" : {
+      "x" : 0.0534912109375,
+      "y" : 0.14506274768824307,
+      "w" : 0.14453125,
+      "h" : 0.02774108322324967
+    },
+    "dom" : {
+      "id" : "email",
+      "classes" : [ "form-control" ],
+      "attrs" : {
+        "name" : "email",
+        "type" : "email"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "before_html" : "<input id=\"email\" name=\"email\" type=\"email\" class=\"form-control\">",
+  "locator_still_matches_without_healing" : false,
+  "healed" : true,
+  "after_html" : "<input id=\"f-contact-b\" name=\"email\" type=\"email\" class=\"form-control\">",
+  "after_fp" : {
+    "tag" : "input",
+    "role" : "textbox",
+    "name" : "email",
+    "text" : "",
+    "type" : "email",
+    "nameAttr" : "email",
+    "hrefPath" : "",
+    "label" : "email",
+    "heading" : "contact details",
+    "container" : "form:contact details",
+    "dupIndex" : 0,
+    "dupCount" : 1,
+    "icon" : "",
+    "nearLabel" : "email",
+    "altNames" : [ "email" ],
+    "slot" : {
+      "index" : 1,
+      "count" : 2
+    },
+    "peerNames" : [ "phone" ],
+    "box" : {
+      "x" : 0.0534912109375,
+      "y" : 0.17280383091149273,
+      "w" : 0.14609375,
+      "h" : 0.03038309114927345
+    },
+    "dom" : {
+      "id" : "f-contact-b",
+      "classes" : [ "form-control" ],
+      "attrs" : {
+        "name" : "email",
+        "type" : "email",
+        "style" : "border: 3px solid red;"
+      },
+      "depth" : 5,
+      "siblingIndex" : 0,
+      "parentTag" : "div"
+    }
+  },
+  "picked_intended_element" : true
+} ]

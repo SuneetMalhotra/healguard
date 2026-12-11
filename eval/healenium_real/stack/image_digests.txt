@@ -1,0 +1,4 @@
+healenium/hlm-backend:4.0.0 sha256:d33c1cc8e56e4d1b2972ae52891897c6965852637e3aa26c988e900fa1fd41ce
+healenium/hlm-backend:3.4.8 sha256:1f37fd7ed4eb265ee5567e3cfb548d23f65fe19c69c5e7736ff6cc5253a6ded8
+healenium/hlm-selector-imitator:1.6 sha256:e7a776ca45bda55e21ff9b5dbf5e10b8c8ff708419cb35faa8e492ca1fbe173d
+postgres:15.5-alpine sha256:934be6ae0a5bce0f607a5edc437e6bd606c074e595c28d4897845d6502823104
