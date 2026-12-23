@@ -1,0 +1,83 @@
+name: 'healguard: check AI test fixes and self-heals'
+description: 'Fails a pull request when an AI healer or coding agent made tests pass by checking less, and summarises self-heal decisions.'
+author: 'Suneet Malhotra'
+branding:
+  icon: 'shield'
+  color: 'green'
+
+inputs:
+  base:
+    description: 'Git ref to compare against. Defaults to the pull request base, or the previous commit on a push.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail when a finding at or above this level exists: high, medium, low or none.'
+    required: false
+    default: 'high'
+  all-files:
+    description: 'Audit every JS/TS/Python file in the diff, not only test files (true/false).'
+    required: false
+    default: 'false'
+  heals-ledger:
+    description: 'Path to a healguard heal ledger to summarise, if your tests write one.'
+    required: false
+    default: '.healguard/heals.jsonl'
+  version:
+    description: 'healguard version from npm.'
+    required: false
+    default: 'latest'
+
+outputs:
+  findings:
+    description: 'Number of audit findings.'
+    value: ${{ steps.audit.outputs.findings }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Resolve base ref
+      id: base
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PUSH_BEFORE: ${{ github.event.before }}
+      run: |
+        base="$INPUT_BASE"
+        [ -z "$base" ] && base="$PR_BASE"
+        [ -z "$base" ] && base="$PUSH_BEFORE"
+        [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] && base="HEAD~1"
+        git fetch --no-tags --depth=50 origin "$base" >/dev/null 2>&1 || true
+        echo "ref=$base" >> "$GITHUB_OUTPUT"
+
+    - name: Audit the diff
+      id: audit
+      shell: bash
+      env:
+        BASE: ${{ steps.base.outputs.ref }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        ALL_FILES: ${{ inputs.all-files }}
+        HG_VERSION: ${{ inputs.version }}
+      run: |
+        extra=""
+        [ "$ALL_FILES" = "true" ] && extra="--all-files"
+        set +e
+        npx --yes "healguard@$HG_VERSION" audit-diff --git "$BASE...HEAD" --json --fail-on none $extra > "$RUNNER_TEMP/healguard.json"
+        npx --yes "healguard@$HG_VERSION" audit-diff --git "$BASE...HEAD" --fail-on "$FAIL_ON" $extra > "$RUNNER_TEMP/healguard.txt"
+        status=$?
+        set -e
+        node "$GITHUB_ACTION_PATH/action/summary.js" "$RUNNER_TEMP/healguard.json" "$RUNNER_TEMP/healguard.txt" >> "$GITHUB_STEP_SUMMARY"
+        echo "findings=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log((j.findings||j).length||0)}catch{console.log(0)}' "$RUNNER_TEMP/healguard.json")" >> "$GITHUB_OUTPUT"
+        cat "$RUNNER_TEMP/healguard.txt"
+        exit $status
+
+    - name: Summarise heal decisions
+      if: always()
+      shell: bash
+      env:
+        LEDGER: ${{ inputs.heals-ledger }}
+        HG_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -f "$LEDGER" ]; then
+          { echo "### healguard: heal decisions"; echo '```'; npx --yes "healguard@$HG_VERSION" heals "$LEDGER"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        fi

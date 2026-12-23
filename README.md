@@ -72,6 +72,21 @@ Six admin-style pages, six break types (following the design of [Malhotra, *JSS*
 
 Results on your app are very welcome as issues.
 
+## GitHub Action: audit AI test fixes on every pull request
+
+When an AI healer or coding agent (Playwright's healer agent, Copilot, Claude Code) changes your tests, this action checks the diff for fixes that pass by checking less: removed or loosened assertions, skipped tests, broadened locators, swallowed errors and inflated waits. Findings appear in the job summary, and the check fails at the level you choose.
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: SuneetMalhotra/healguard@v0.2
+  with:
+    fail-on: high
+```
+
+A full workflow is in [examples/github-action/healguard.yml](examples/github-action/healguard.yml). If your tests write a heal ledger (`.healguard/heals.jsonl`), the action also summarises the heal decisions.
+
 ## Install
 
 ```bash
