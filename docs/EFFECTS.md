@@ -9,7 +9,7 @@ Record the effect once while the original locator works. After a heal, perform t
 ## API
 
 ```ts
-import { captureEffect, compareEffects } from 'healguard/dist/effects';
+import { captureEffect, compareEffects } from 'healguard/effects';
 
 const base = await captureEffect(page, () => page.locator('#save').click());   // record
 // ... later, on a fresh page, after a heal:

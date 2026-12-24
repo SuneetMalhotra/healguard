@@ -1,9 +1,39 @@
 {
   "name": "healguard",
-  "version": "0.2.1",
+  "version": "1.0.0",
   "description": "Independent verifier for self-healing and AI-repaired UI tests: identity check, propose-verify-abstain healing with optional LLM agents, effect oracle and heal-diff audit.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "audit": [
+        "./dist/audit.d.ts"
+      ],
+      "effects": [
+        "./dist/effects.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./audit": {
+      "types": "./dist/audit.d.ts",
+      "default": "./dist/audit.js"
+    },
+    "./effects": {
+      "types": "./dist/effects.d.ts",
+      "default": "./dist/effects.js"
+    },
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
   "bin": {
     "healguard": "dist/audit-cli.js"
   },
@@ -11,15 +41,19 @@
     "dist",
     "README.md",
     "LICENSE",
+    "CHANGELOG.md",
     "CITATION.cff",
     "docs",
+    "PRODUCT.md",
     "agents"
   ],
   "scripts": {
     "build": "tsc -p .",
     "test": "npm run build && node --test test/*.test.js",
+    "demo": "npm run build && node examples/demo/run.js",
     "eval": "npm run build && node eval/run_eval.js",
-    "eval:todomvc": "npm run build && node eval/todomvc_eval.js && node eval/todomvc_release_eval.js && SCENARIO=removed node eval/todomvc_release_eval.js"
+    "eval:todomvc": "npm run build && node eval/todomvc_eval.js && node eval/todomvc_release_eval.js && SCENARIO=removed node eval/todomvc_release_eval.js",
+    "prepublishOnly": "npm test && npm run demo"
   },
   "keywords": [
     "playwright",
@@ -55,11 +89,12 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.19.43",
     "playwright": "^1.63.0",
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

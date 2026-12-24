@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { Page } from 'playwright';
+import type { Page } from '@playwright/test';
 import { captureInPage, Fingerprint } from './fingerprint';
 import { compare, namesMatch, Verdict } from './compare';
 import { Candidate, HealContext, Proposal, Proposer, semanticProposer, similarityProposer } from './proposers';
@@ -24,6 +24,8 @@ export interface HealDecision {
   suggestedLocator?: string;
   candidates: CandidateReport[];
   explanation: string;
+  /** Healers that threw instead of voting (a missing API key, a retired model, a timeout). Omitted when none did. */
+  proposerErrors?: string[];
   at: string;
 }
 
@@ -35,18 +37,34 @@ export interface HealOptions {
   ledgerFile?: string | null;
   intent?: string;
   oldSelector?: string;
-  /** Max candidate elements listed on the page. */
+  /** Max candidate elements listed on the page (default 400). Elements with the original's role come first; if even those don't fit, healguard abstains. */
   maxCandidates?: number;
 }
 
 const CANDIDATE_SELECTOR =
   'a,button,input,select,textarea,label,summary,option,li,td,th,h1,h2,h3,h4,h5,h6,img,svg,[role],[tabindex],[onclick],[aria-label],[title],[data-testid]';
 
+/** Elements that can carry each implicit role (a superset is fine: compare() checks the real role). */
+const ROLE_TAGS: Record<string, string> = {
+  button: 'button,input', link: 'a[href]', textbox: 'input,textarea', searchbox: 'input', combobox: 'select',
+  checkbox: 'input', radio: 'input', slider: 'input', heading: 'h1,h2,h3,h4,h5,h6', img: 'img', listitem: 'li',
+  row: 'tr', cell: 'td', navigation: 'nav', dialog: 'dialog', form: 'form',
+};
+
 /** List candidate elements on the page with their fingerprints. Runs via CDP, so page CSP does not block it. */
 export async function listCandidates(page: Page, tag: string, max = 400): Promise<Candidate[]> {
+  return (await collectCandidates(page, tag, '', max)).cands;
+}
+
+/**
+ * `omitted` counts the elements that could be the original (same tag or role) but did not fit in `max`.
+ * While it is above 0, nobody can say that a match is the only one on the page.
+ */
+async function collectCandidates(page: Page, tag: string, role: string, max: number): Promise<{ cands: Candidate[]; omitted: number }> {
+  const likely = [tag, ROLE_TAGS[role], role && `[role^=${cssString(role)}]`].filter(Boolean).join(',');
   const expr = `(() => {
     const capture = ${captureInPage.toString()};
-    const sel = ${JSON.stringify(CANDIDATE_SELECTOR)} + ',' + ${JSON.stringify(tag)};
+    const sel = ${JSON.stringify(CANDIDATE_SELECTOR)} + ',' + ${JSON.stringify(likely)};
     // Walk open shadow roots too: a control the light-DOM query cannot see could be the real target,
     // and leaving it out would make a lookalike look unique.
     const found = [];
@@ -56,19 +74,23 @@ export async function listCandidates(page: Page, tag: string, max = 400): Promis
       root.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); });
     };
     walk(document);
-    const els = found.filter(e => {
+    const visible = found.filter(e => {
       const r = e.getBoundingClientRect();
       const st = getComputedStyle(e);
       return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none';
-    }).slice(0, ${max});
-    return els.map((e, i) => {
+    });
+    const isLikely = (e) => e.matches(${JSON.stringify(likely)});
+    const first = visible.filter(isLikely);
+    const keep = new Set([...first, ...visible.filter(e => !isLikely(e))].slice(0, ${max}));
+    const cands = visible.filter(e => keep.has(e)).map((e, i) => {
       e.setAttribute('data-hg-c', String(i));
       const open = e.outerHTML.split('>')[0].replace(/\\sdata-hg-[a-z-]+="[^"]*"/g, '').replace(/\\s+/g, ' ') + '>';
       const txt = (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60);
       return { idx: i, fp: capture(e), html: (open + txt).slice(0, 240) };
     });
+    return { cands, omitted: Math.max(0, first.length - ${max}) };
   })()`;
-  return page.evaluate(expr) as Promise<Candidate[]>;
+  return page.evaluate(expr) as Promise<{ cands: Candidate[]; omitted: number }>;
 }
 
 const q = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`;
@@ -117,12 +139,14 @@ export function suggestLocator(fp: Fingerprint, originalName?: string): string {
 export async function healAndVerify(page: Page, ctx: Omit<HealContext, 'intent' | 'oldSelector'>, opts: HealOptions = {}): Promise<HealDecision> {
   const proposers = opts.proposers ?? [similarityProposer, semanticProposer];
   const full: HealContext = { ...ctx, intent: opts.intent, oldSelector: opts.oldSelector };
-  const cands = await listCandidates(page, ctx.original.tag, opts.maxCandidates ?? 400);
+  const max = opts.maxCandidates ?? 400;
+  const { cands, omitted } = await collectCandidates(page, ctx.original.tag, ctx.original.role, max);
   const byIdx = new Map(cands.map(c => [c.idx, c]));
 
   const proposals: Proposal[] = [];
+  const proposerErrors: string[] = [];
   for (const p of proposers) {
-    try { proposals.push(...(await p.propose(full, cands))); } catch { /* a failing healer just doesn't vote */ }
+    try { proposals.push(...(await p.propose(full, cands))); } catch (e) { proposerErrors.push(`${p.name}: ${(e as Error)?.message ?? e}`); }
   }
   const votes = new Map<number, string[]>();
   for (const p of proposals) votes.set(p.idx, [...(votes.get(p.idx) || []), p.proposer]);
@@ -149,7 +173,13 @@ export async function healAndVerify(page: Page, ctx: Omit<HealContext, 'intent' 
   const same = reports.filter(r => r.verdict === 'same');
   const uncertain = reports.filter(r => r.verdict === 'uncertain');
   let status: HealStatus, chosen: CandidateReport | undefined, explanation: string;
-  if (same.length === 1 && unproposedSame.length) {
+  if (omitted && same.length <= 1) {
+    status = 'abstained';
+    explanation = `abstained: the page has ${omitted} more possible match(es) than the ${max} that were checked, so ${same.length ? `${same[0].summary} may not be the only match` : 'the element may be among them'}; raise maxCandidates`;
+  } else if (!reports.length && proposerErrors.length) {
+    status = 'abstained';
+    explanation = 'abstained: no healer could give an answer';
+  } else if (same.length === 1 && unproposedSame.length) {
     status = 'abstained';
     explanation = `abstained: ${same[0].summary} verifies, but ${unproposedSame.length} other element(s) on the page that no healer proposed also match the recorded identity (${unproposedSame.slice(0, 3).map(c => `${c.fp.role || c.fp.tag} "${c.fp.name}"${c.fp.container ? ` in ${c.fp.container}` : ''}`).join('; ')})`;
   } else if (same.length === 1 && (opts.allowSingleVote !== false || same[0].votes.length > 1)) {
@@ -170,8 +200,11 @@ export async function healAndVerify(page: Page, ctx: Omit<HealContext, 'intent' 
     explanation = reports.length ? `rejected: every proposed element is a different element (${wrong.join('; ')})` : 'rejected: no healer proposed a candidate';
   }
 
+  if (proposerErrors.length) explanation += ` [healer failed: ${proposerErrors.join('; ')}]`;
+
   const decision: HealDecision = {
     key: ctx.key, status, candidates: reports, explanation, at: new Date().toISOString(),
+    ...(proposerErrors.length ? { proposerErrors } : {}),
     selector: chosen ? `[data-hg-c="${chosen.idx}"]` : undefined,
     suggestedLocator: chosen ? suggestLocator(byIdx.get(chosen.idx)!.fp, ctx.original.name) : undefined,
   };

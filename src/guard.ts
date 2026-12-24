@@ -48,9 +48,36 @@ function writeAtomic(file: string, data: string): void {
   fs.writeFileSync(tmp, data);
   fs.renameSync(tmp, file);
 }
-function readJson(file: string): Baseline {
-  try { return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; } catch { return {}; }
+/**
+ * A baseline that cannot be read must stop the run. Treating it as empty would make auto mode
+ * record whatever the page shows now, wrong elements included, as the new truth.
+ */
+function readBaseline(file: string): Baseline {
+  if (!fs.existsSync(file)) return {};
+  let data: unknown;
+  try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {
+    throw new Error(`healguard: cannot read the baseline ${file} (${(e as Error).message}). Fix it (an unresolved merge conflict?) or delete it and record again on a known-good build.`);
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`healguard: the baseline ${file} is not a JSON object of fingerprints.`);
+  return data as Baseline;
 }
+
+const LOCK_STALE_MS = 10_000;
+/** Run `fn` while holding `file`.lock, so parallel workers that finish together do not drop each other's keys. */
+function withLock(file: string, fn: () => void): void {
+  const lock = `${file}.lock`;
+  for (;;) {
+    try { fs.mkdirSync(lock); break; } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      // A worker that was killed while holding the lock leaves it behind.
+      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) { fs.rmdirSync(lock); continue; } } catch { continue; }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+  try { fn(); } finally { try { fs.rmdirSync(lock); } catch { /* already released */ } }
+}
+
+const MODES: Mode[] = ['record', 'verify', 'auto'];
 
 export class HealGuard {
   private baseline: Baseline;
@@ -59,14 +86,15 @@ export class HealGuard {
   readonly opts: Required<GuardOptions>;
 
   constructor(opts: GuardOptions = {}) {
-    const envMode = process.env.HEALGUARD_MODE as Mode | undefined;
+    const mode = opts.mode ?? ((process.env.HEALGUARD_MODE || 'auto') as Mode);
+    if (!MODES.includes(mode)) throw new Error(`healguard: unknown mode "${mode}"; use ${MODES.join(', ')}.`);
     this.opts = {
       baselineFile: opts.baselineFile ?? path.join('.healguard', 'baseline.json'),
-      mode: opts.mode ?? envMode ?? 'auto',
+      mode,
       failOnUncertain: opts.failOnUncertain ?? process.env.HEALGUARD_STRICT === '1',
       reportFile: opts.reportFile ?? path.join('.healguard', 'report.json'),
     };
-    this.baseline = readJson(this.opts.baselineFile);
+    this.baseline = readBaseline(this.opts.baselineFile);
   }
 
   /** Capture the identity of whatever the locator currently resolves to. */
@@ -139,7 +167,7 @@ export class HealGuard {
    * recorded identity, and accept only an unambiguous verified match.
    * Returns the decision; `decision.selector` locates the accepted element.
    */
-  async heal(page: import('playwright').Page, key: string, opts: HealOptions = {}): Promise<HealDecision> {
+  async heal(page: import('@playwright/test').Page, key: string, opts: HealOptions = {}): Promise<HealDecision> {
     const base = this.baseline[key];
     if (!base) throw new Error(`healguard: no baseline for "${key}"; record it before healing`);
     const d = await healAndVerify(page, { key, original: base }, opts);
@@ -156,12 +184,13 @@ export class HealGuard {
     if (this.dirty) {
       fs.mkdirSync(path.dirname(this.opts.baselineFile), { recursive: true });
       // Merge with what other workers may have written since we loaded.
-      const onDisk: Baseline = readJson(this.opts.baselineFile);
       const recordedNow = new Set(this.results.filter(r => r.recorded).map(r => r.key));
-      const merged: Baseline = { ...onDisk };
-      for (const k of recordedNow) merged[k] = this.baseline[k];
-      const sorted = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
-      writeAtomic(this.opts.baselineFile, JSON.stringify(sorted, null, 2) + '\n');
+      withLock(this.opts.baselineFile, () => {
+        const merged: Baseline = readBaseline(this.opts.baselineFile);
+        for (const k of recordedNow) merged[k] = this.baseline[k];
+        const sorted = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
+        writeAtomic(this.opts.baselineFile, JSON.stringify(sorted, null, 2) + '\n');
+      });
       this.dirty = false;
     }
     fs.mkdirSync(path.dirname(this.opts.reportFile), { recursive: true });

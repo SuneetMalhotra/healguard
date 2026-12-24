@@ -70,6 +70,8 @@ Six admin-style pages, six break types (following the design of [Malhotra, *JSS*
 - The identity rules were tuned during this work, and the synthetic set was used for tuning.
 - The LLM agent was strong on breaks that keep the target, and it still healed to a wrong element in 16% of the removed-element cases.
 
+- The LLM rows were measured on v0.2. For 1.0, every other result above was rerun and came out identical.
+
 Results on your app are very welcome as issues.
 
 ## GitHub Action: audit AI test fixes on every pull request
@@ -80,7 +82,7 @@ When an AI healer or coding agent (Playwright's healer agent, Copilot, Claude Co
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: SuneetMalhotra/healguard@v0.2
+- uses: SuneetMalhotra/healguard@v1
   with:
     fail-on: high
 ```
@@ -93,7 +95,13 @@ A full workflow is in [examples/github-action/healguard.yml](examples/github-act
 npm i -D healguard
 ```
 
+Needs Node.js 20 or later, and Playwright for everything except the diff audit.
+
+To see it work first, clone this repository and run `npm ci && npx playwright install chromium && npm run demo`. The [demo suite](examples/demo) records a small app, ships a release that breaks its selectors, and shows a wrong heal stopped, a right one accepted, a removed button left alone and a weakened test caught.
+
 ## Use
+
+The [API reference](docs/API.md) lists every option.
 
 ### 1. Guard any locator (Playwright Test fixture)
 
@@ -119,6 +127,8 @@ test('save profile', async ({ page, healguard }) => {
 | `auto` (default) | Records unknown keys and verifies known ones. It never records a fallback as the reference. |
 | `record` | Re-records every key after an intended UI change. |
 | `verify` | Never writes. Use this in CI. |
+
+Commit `.healguard/baseline.json`; the reports and `heals.jsonl` next to it are per-run output.
 
 ### 2. Verified healing, with or without an LLM agent
 
@@ -173,6 +183,8 @@ A heal is accepted only when the candidate:
 - for unnamed controls, has the same icon or the same container slot.
 
 A candidate that matches an old neighbour's name, such as Cancel next to Save, is never treated as a relabel. Ids, test ids and layout classes are not part of identity, because those are exactly what change.
+
+What counts as a false heal, and what healguard can't see, is in [PRODUCT.md](PRODUCT.md).
 
 ## Research
 

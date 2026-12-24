@@ -1,0 +1,35 @@
+# Changelog
+
+healguard follows [semantic versioning](https://semver.org). The public API is what [docs/API.md](docs/API.md) lists, plus the baseline file format.
+
+## 1.0.0
+
+Identity verdicts are unchanged from 0.2.1: `compare()` and the fingerprint are the same code, and existing baselines work as they are.
+
+### Fixed: cases where healguard could say "fine" without having checked
+
+- An unreadable `baseline.json` (for example, with a merge conflict in it) was treated as empty, so `auto` mode recorded whatever the page showed as the new truth. It is now an error.
+- Parallel workers that finished together could overwrite each other's recorded keys.
+- On pages with more than 400 candidate elements, the healer checked only the first 400. It could miss the target, or accept an element without seeing its lookalike. Elements with the target's role now come first, and if even those don't fit, healguard abstains.
+- `captureEffect` returned an empty effect when it could not read the page, and two empty effects compared as `same`. It now throws.
+- `audit-diff --git`, and so the GitHub Action, skipped test files not named `*.spec.*`, `*.test.*`, `test_*.py` or `*_test.py`. Cypress `*.cy.ts` files and helpers under `tests/` were never audited, and `--all-files` had no effect. Git settings such as `diff.noprefix` or `color.diff=always` could also hide changes.
+- When the audit could not run, the Action's job summary said "No findings". It now says that the audit did not run.
+- A healer that failed was ignored silently. Its error is now in the decision (`proposerErrors`) and the explanation, and if no healer could answer, healguard abstains instead of rejecting.
+- `AnthropicClient` defaulted to a retired model and sent `temperature`, which current Claude models reject. The default is now `claude-sonnet-5-6`, and `temperature` is not sent.
+- A mistyped `HEALGUARD_MODE` is now an error.
+
+### Added
+
+- Entry points `healguard/audit` and `healguard/effects`. The old `healguard/dist/...` paths still work.
+- Types for the Playwright fixture, which used to be `any`.
+- `healguard --version`.
+- A runnable sample suite in `examples/demo` (`npm run demo`), and an [API reference](docs/API.md).
+
+### Changed
+
+- Node.js 20 or later is required, as in current Playwright.
+- The GitHub Action installs `healguard@1` by default instead of `latest`.
+
+## 0.2.1 and earlier
+
+See the [commit history](https://github.com/SuneetMalhotra/healguard/commits/main).

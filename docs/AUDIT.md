@@ -8,9 +8,9 @@ npx healguard audit-diff --git main...HEAD --fail-on medium
 npx healguard audit-diff heal.diff --json
 ```
 
-It exits 1 when any finding is at or above `--fail-on` (`high` by default; also `medium`, `low`, `none`). It looks at JS/TS (Playwright, Cypress, WebdriverIO, Jest/Chai) and Python (pytest-playwright, Selenium, unittest) test files. Pass `--all-files` to include files that don't look like tests.
+It exits 2 when it could not run, and 1 when any finding is at or above `--fail-on` (`high` by default; also `medium`, `low`, `none`). It looks at JS/TS (Playwright, Cypress, WebdriverIO, Jest/Chai) and Python (pytest-playwright, Selenium, unittest) test files. Pass `--all-files` to include files that don't look like tests.
 
-From code: `const { auditDiff, formatFindings } = require('healguard/dist/audit')`.
+From code: `const { auditDiff, formatFindings } = require('healguard/audit')`.
 
 The audit is static and works line by line. It flags edits for a person to review and doesn't decide whether they are wrong.
 
@@ -73,4 +73,4 @@ These don't fire: a locator rename that keeps the same assertion (`#toast` chang
 
 - Assertions are matched within a file. An assertion moved into a helper in another file shows up as `assertion-removed`.
 - A custom assertion helper (`await checkSaved(page)`) isn't recognised as an assertion, so removing it isn't flagged.
-- `--git` filters paths with `*.spec.*`, `*.test.*`, `test_*.py` and `*_test.py`. To audit other test files, pipe `git diff` yourself and add `--all-files`.
+- By default, a file counts as a test by its name (`*.spec.*`, `*.test.*`, `*.cy.*`, `*.e2e.*`, `test_*.py`, `*_test.py`, `conftest.py`) or its folder (`test`, `tests`, `e2e`, `__tests__`, `cypress`, `spec`, `specs`, `playwright`). Add `--all-files` for the rest.

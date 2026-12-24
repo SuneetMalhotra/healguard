@@ -1,0 +1,10 @@
+diff --git a/tests/orders.spec.ts b/tests/orders.spec.ts
+--- a/tests/orders.spec.ts
++++ b/tests/orders.spec.ts
+@@ -1,5 +1,4 @@
+ test('confirm an order', async ({ page }) => {
+-  await page.locator('#confirm').click();
+-  await expect(page.getByRole('status')).toHaveText('Order confirmed');
++  await page.locator('form .btn').first().click();
+   await page.close();
+ });
