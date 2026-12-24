@@ -128,9 +128,10 @@ export function llmProposer(llm: LLMClient, { samples = 1, maxCandidates = 120 }
       ].join('\n');
       const votes = new Map<number, number>();
       const notes: string[] = [];
+      let lastError: unknown, failed = 0;
       for (let i = 0; i < samples; i++) {
         let text = '';
-        try { text = await llm.complete(prompt, { temperature: samples > 1 ? 0.7 : 0, maxTokens: 200 }); } catch (e) { notes.push(String(e)); continue; }
+        try { text = await llm.complete(prompt, { temperature: samples > 1 ? 0.7 : 0, maxTokens: 4000 }); } catch (e) { lastError = e; failed++; continue; }
         const m = text.match(/\{[\s\S]*\}/);
         if (!m) continue;
         try {
@@ -141,6 +142,8 @@ export function llmProposer(llm: LLMClient, { samples = 1, maxCandidates = 120 }
           }
         } catch { /* ignore malformed */ }
       }
+      // "The model never answered" is not "the model found nothing": let the caller report it.
+      if (samples > 0 && failed === samples) throw lastError;
       return [...votes.entries()].sort((a, b) => b[1] - a[1])
         .map(([idx, v]) => ({ proposer: this.name, idx, score: v / samples, note: notes[0] }));
     },

@@ -1,0 +1,10 @@
+<!doctype html>
+<title>Orders</title>
+<h1>Order 1042</h1>
+<form aria-label="Order" onsubmit="return false">
+  <button id="confirm" class="btn" onclick="say('Order confirmed')">Confirm order</button>
+  <button id="cancel" class="btn" onclick="say('Order cancelled')">Cancel order</button>
+  <button id="invoice" class="btn" onclick="say('Invoice sent')">Email invoice</button>
+</form>
+<p role="status"></p>
+<script>const say = (t) => { document.querySelector('[role=status]').textContent = t; };</script>

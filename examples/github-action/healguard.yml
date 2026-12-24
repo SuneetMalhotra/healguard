@@ -9,6 +9,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # the audit needs the base commit
-      - uses: SuneetMalhotra/healguard@v0.2
+      - uses: SuneetMalhotra/healguard@v1
         with:
           fail-on: high    # high | medium | low | none

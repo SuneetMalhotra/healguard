@@ -1,3 +1,4 @@
+import type { Fixtures } from '@playwright/test';
 import { HealGuard, GuardOptions } from './guard';
 
 /**
@@ -18,10 +19,10 @@ import { HealGuard, GuardOptions } from './guard';
  * One HealGuard is shared per worker; the baseline and report are written
  * when the worker finishes.
  */
-export function healguardFixtures(opts: GuardOptions = {}) {
+export function healguardFixtures(opts: GuardOptions = {}): Fixtures<{}, { healguard: HealGuard }> {
   return {
     healguard: [
-      async ({}: object, use: (g: HealGuard) => Promise<void>) => {
+      async ({}, use) => {
         const workerIndex = process.env.TEST_WORKER_INDEX ?? '0';
         const g = new HealGuard({
           ...opts,
@@ -32,5 +33,5 @@ export function healguardFixtures(opts: GuardOptions = {}) {
       },
       { scope: 'worker' },
     ],
-  } as any;
+  };
 }

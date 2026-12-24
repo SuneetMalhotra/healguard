@@ -9,10 +9,16 @@ export interface LLMClient {
   complete(prompt: string, opts?: { temperature?: number; maxTokens?: number }): Promise<string>;
 }
 
-/** Anthropic Messages API via fetch (ANTHROPIC_API_KEY). */
+/** What the server said went wrong, e.g. a retired model or a rejected parameter. */
+async function httpError(who: string, res: Response): Promise<Error> {
+  const body = await res.text().catch(() => '');
+  return new Error(`${who}: HTTP ${res.status}${body ? ` ${body.replace(/\s+/g, ' ').slice(0, 200)}` : ''}`);
+}
+
+/** Anthropic Messages API via fetch (ANTHROPIC_API_KEY). `temperature` is not sent: current Claude models reject it. */
 export class AnthropicClient implements LLMClient {
   name: string;
-  constructor(private model = process.env.HEALGUARD_LLM_MODEL || 'claude-sonnet-4-5', private apiKey = process.env.ANTHROPIC_API_KEY) {
+  constructor(private model = process.env.HEALGUARD_LLM_MODEL || 'claude-sonnet-5-6', private apiKey = process.env.ANTHROPIC_API_KEY) {
     this.name = `anthropic:${model}`;
     if (!apiKey) throw new Error('AnthropicClient: ANTHROPIC_API_KEY is not set');
   }
@@ -22,13 +28,13 @@ export class AnthropicClient implements LLMClient {
       headers: { 'content-type': 'application/json', 'x-api-key': this.apiKey!, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: this.model,
-        max_tokens: opts.maxTokens ?? 600,
-        temperature: opts.temperature ?? 0,
+        max_tokens: opts.maxTokens ?? 4000, // includes the model's thinking
         messages: [{ role: 'user', content: prompt }],
       }),
     });
-    if (!res.ok) throw new Error(`AnthropicClient: HTTP ${res.status}`);
+    if (!res.ok) throw await httpError('AnthropicClient', res);
     const data: any = await res.json();
+    if (data.stop_reason === 'refusal' || data.stop_reason === 'max_tokens') throw new Error(`AnthropicClient: no complete answer (stop_reason: ${data.stop_reason})`);
     return (data.content || []).map((c: any) => c.text || '').join('');
   }
 }
@@ -54,7 +60,7 @@ export class OpenAICompatibleClient implements LLMClient {
         messages: [{ role: 'user', content: prompt }],
       }),
     });
-    if (!res.ok) throw new Error(`OpenAICompatibleClient: HTTP ${res.status}`);
+    if (!res.ok) throw await httpError('OpenAICompatibleClient', res);
     const data: any = await res.json();
     return data.choices?.[0]?.message?.content ?? '';
   }

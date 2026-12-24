@@ -25,11 +25,11 @@ inputs:
   version:
     description: 'healguard version from npm.'
     required: false
-    default: 'latest'
+    default: '1'
 
 outputs:
   findings:
-    description: 'Number of audit findings.'
+    description: 'Number of audit findings. Empty when the audit could not run.'
     value: ${{ steps.audit.outputs.findings }}
 
 runs:
@@ -67,7 +67,7 @@ runs:
         status=$?
         set -e
         node "$GITHUB_ACTION_PATH/action/summary.js" "$RUNNER_TEMP/healguard.json" "$RUNNER_TEMP/healguard.txt" >> "$GITHUB_STEP_SUMMARY"
-        echo "findings=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log((j.findings||j).length||0)}catch{console.log(0)}' "$RUNNER_TEMP/healguard.json")" >> "$GITHUB_OUTPUT"
+        echo "findings=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log((j.findings||j).length||0)}catch{console.log("")}' "$RUNNER_TEMP/healguard.json")" >> "$GITHUB_OUTPUT"
         cat "$RUNNER_TEMP/healguard.txt"
         exit $status
 

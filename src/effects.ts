@@ -10,7 +10,7 @@
  * compareEffects() is pure. captureEffect() needs a Playwright Page, but only
  * as a type: Playwright stays a peer dependency.
  */
-import type { Page, Request, Dialog } from 'playwright';
+import type { Page, Request, Dialog } from '@playwright/test';
 import type { Verdict } from './compare';
 
 export interface Effect {
@@ -134,16 +134,19 @@ const pathOf = (url: string): { path: string; hash: string } => {
 };
 
 async function snapshot(page: Page, mode: 'before' | 'after'): Promise<Snapshot> {
+  let last: unknown;
   for (let i = 0; i < 5; i++) {
     try {
       return await page.evaluate(snapshotInPage, { mode, key: SNAP_KEY });
     } catch (e) {
+      last = e;
       // Execution context destroyed by a navigation: wait for the new page and retry.
       await page.waitForLoadState('domcontentloaded').catch(() => {});
       await page.waitForTimeout(50);
     }
   }
-  return { roles: {}, focusRole: null, valueChanges: 0 };
+  // An empty snapshot would compare as "nothing happened", and two of them as "same".
+  throw new Error(`healguard: could not read the page ${mode} the action: ${(last as Error)?.message ?? last}`);
 }
 
 /**

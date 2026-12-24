@@ -2,3 +2,4 @@ node_modules
 dist
 .healguard/report*.json
 _to_delete/
+examples/demo/.healguard

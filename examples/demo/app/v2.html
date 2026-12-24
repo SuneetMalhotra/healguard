@@ -1,0 +1,10 @@
+<!doctype html>
+<title>Orders</title>
+<!-- The next release: ids are gone, Cancel comes first, and "Email invoice" was removed. -->
+<h1>Order 1042</h1>
+<form aria-label="Order" onsubmit="return false">
+  <button class="btn" onclick="say('Order cancelled')">Cancel order</button>
+  <button class="btn" onclick="say('Order confirmed')">Confirm order</button>
+</form>
+<p role="status"></p>
+<script>const say = (t) => { document.querySelector('[role=status]').textContent = t; };</script>
