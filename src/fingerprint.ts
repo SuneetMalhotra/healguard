@@ -29,13 +29,37 @@ export interface Fingerprint {
 }
 
 /**
- * Runs inside the browser. Must be self-contained (it is serialised by Playwright).
+ * Page facts that several captures can share. Valid only while the page does not change,
+ * so it must not outlive one synchronous pass over the elements.
  */
-export function captureInPage(el: Element): Fingerprint {
+export interface CaptureMemo {
+  roles?: Map<Element, string>;
+  names?: Map<Element, string>;
+  /** Elements in document order, by role and then by accessible name. */
+  byRole?: Map<string, Map<string, Element[]>>;
+}
+
+/**
+ * Runs inside the browser. Must be self-contained (it is serialised by Playwright).
+ *
+ * Pass the same `memo` object when capturing many elements of an unchanged page: without it,
+ * every capture works out the name of every element with the same role again.
+ */
+export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
+  // `elements.map(captureInPage)` passes an index here.
+  const shared: CaptureMemo = memo && typeof memo === 'object' ? memo : {};
+  const roles = (shared.roles ??= new Map<Element, string>());
+  const names = (shared.names ??= new Map<Element, string>());
+  const remember = (known: Map<Element, string>, e: Element, find: (e: Element) => string): string => {
+    let v = known.get(e);
+    if (v === undefined) known.set(e, v = find(e));
+    return v;
+  };
+
   const norm = (s: string | null | undefined) =>
     (s || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 200);
 
-  const implicitRole = (e: Element): string => {
+  const findRole = (e: Element): string => {
     const explicit = e.getAttribute('role');
     if (explicit) return explicit.split(' ')[0];
     const tag = e.tagName.toLowerCase();
@@ -62,6 +86,7 @@ export function captureInPage(el: Element): Fingerprint {
     if (tag === 'form') return 'form';
     return '';
   };
+  const implicitRole = (e: Element): string => remember(roles, e, findRole);
 
   const labelFor = (e: Element): string => {
     const id = e.getAttribute('id');
@@ -77,7 +102,7 @@ export function captureInPage(el: Element): Fingerprint {
     return norm(t);
   };
 
-  const accName = (e: Element): string => {
+  const findName = (e: Element): string => {
     const lb = e.getAttribute('aria-labelledby');
     if (lb) {
       const t = lb.split(/\s+/).map(id => e.ownerDocument.getElementById(id)?.textContent || '').join(' ');
@@ -100,6 +125,7 @@ export function captureInPage(el: Element): Fingerprint {
     if (norm(imgAlt)) return norm(imgAlt);
     return norm(e.getAttribute('title'));
   };
+  const accName = (e: Element): string => remember(names, e, findName);
 
   const iconHint = (e: Element): string => {
     const parts: string[] = [];
@@ -177,7 +203,17 @@ export function captureInPage(el: Element): Fingerprint {
   const peerNames = Array.from(new Set(Array.from(peerScope.querySelectorAll('*'))
     .filter(c => c !== el && implicitRole(c) === role).map(c => accName(c)).filter(Boolean))).slice(0, 20);
   const doc = el.ownerDocument;
-  const candidates = Array.from(doc.querySelectorAll('*')).filter(c => implicitRole(c) === role && accName(c) === name);
+  const byRole = (shared.byRole ??= new Map<string, Map<string, Element[]>>());
+  let sameRole = byRole.get(role);
+  if (!sameRole) {
+    byRole.set(role, sameRole = new Map<string, Element[]>());
+    for (const c of Array.from(doc.querySelectorAll('*'))) {
+      if (implicitRole(c) !== role) continue;
+      const n = accName(c), group = sameRole.get(n);
+      if (group) group.push(c); else sameRole.set(n, [c]);
+    }
+  }
+  const candidates = sameRole.get(name) || [];
   const r = (el as HTMLElement).getBoundingClientRect();
   const vw = doc.defaultView?.innerWidth || 1, vh = doc.defaultView?.innerHeight || 1;
   const href = el.getAttribute('href') || '';
