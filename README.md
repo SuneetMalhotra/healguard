@@ -192,6 +192,10 @@ See [docs/RESEARCH.md](docs/RESEARCH.md) for how Healenium, BrowserStack, Katalo
 
 > S. Malhotra, "LLM self-healing of web locators as assisted triage," *Journal of Systems and Software*, 2026. doi:[10.1016/j.jss.2026.113157](https://doi.org/10.1016/j.jss.2026.113157)
 
+## Related
+
+[BugDrill](https://github.com/SuneetMalhotra/bugdrill) asks the same question about AI code reviewers: it plants realistic bugs in copies of past pull requests and measures which ones the reviewer catches.
+
 ## License
 
 MIT
