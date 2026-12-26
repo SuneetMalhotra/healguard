@@ -1,5 +1,12 @@
 name: ci
-on: [push, pull_request]
+# A pull request's branch is tested by its pull_request event, so push only covers main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,8 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '${{ matrix.node }}' }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # The tests run headless, so the full browser isn't needed.
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
       - run: npm run demo
       - run: npm run eval
+      # A changed row means a verdict moved: CLAUDE.md says what to do then.
+      - run: git diff --exit-code eval/results
       - run: npm pack --dry-run

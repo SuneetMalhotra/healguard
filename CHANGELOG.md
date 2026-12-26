@@ -2,6 +2,14 @@
 
 healguard follows [semantic versioning](https://semver.org). The public API is what [docs/API.md](docs/API.md) lists, plus the baseline file format.
 
+## Unreleased
+
+Verdicts and fingerprints are unchanged.
+
+### Changed
+
+- Healing is faster on pages with many elements: listing the candidates of a 100-row table took 210 ms instead of 552 ms, and of a 500-row table 428 ms instead of 1583 ms (medians of 3 on one machine). Each candidate used to work out the name of every element with its role again.
+
 ## 1.0.0
 
 Identity verdicts are unchanged from 0.2.1: `compare()` and the fingerprint are the same code, and existing baselines work as they are.

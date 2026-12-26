@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright');
-const { HealGuard, healAndVerify, llmProposer, similarityProposer, semanticProposer, compare, suggestLocator, CommandClient, healsReport } = require('../dist');
+const { HealGuard, healAndVerify, llmProposer, similarityProposer, semanticProposer, compare, suggestLocator, CommandClient, healsReport, listCandidates, captureInPage } = require('../dist');
 
 let browser, page;
 before(async () => { browser = await chromium.launch(); page = await browser.newPage(); });
@@ -108,6 +108,38 @@ test('listCandidates works under a strict CSP and sees open shadow DOM', async (
   const d = await healAndVerify(p, { key: 'save', original }, { ledgerFile: null });
   assert.equal(d.status, 'accepted');
   await ctx.close();
+});
+
+const ORDERS = (n) => `<h1>Orders</h1><form aria-label="Find"><label for="q">Find</label><input id="q" placeholder="Search"><button>Go</button></form>
+  <table>${Array.from({ length: n }, (_, i) => `<tr><td><a href="/o/${i}">Order ${i % 7}</a></td><td><button>Edit</button> <button title="Delete"><i class="fa fa-trash"></i></button></td></tr>`).join('')}</table>
+  <div>Total</div><div tabindex="0">Total</div><div id="host"></div>`;
+const addShadow = () => page.evaluate(() => { document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<label for="k">Key</label><input id="k"><button>Edit</button>'; });
+
+test('listing candidates gives each one the same fingerprint as capturing it alone', async () => {
+  await page.setContent(ORDERS(12));
+  await addShadow();
+  const listed = await listCandidates(page, 'button');
+  assert.ok(listed.length > 60);
+  for (const c of listed) assert.deepEqual(c.fp, await HealGuard.fingerprint(page.locator(`[data-hg-c="${c.idx}"]`)), c.html);
+  // An array index is not a memo.
+  const src = `[...document.querySelectorAll('button')]`, fn = `(${captureInPage})`;
+  assert.deepEqual(await page.evaluate(`${src}.map(${fn})`), await page.evaluate(`${src}.map(e => ${fn}(e))`));
+});
+
+test('listing candidates reads the page in proportion to its size', async () => {
+  const reads = async (rows) => {
+    await page.setContent(ORDERS(rows));
+    await page.evaluate(() => {
+      const real = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText');
+      window.reads = 0;
+      window.restore = () => Object.defineProperty(HTMLElement.prototype, 'innerText', real);
+      Object.defineProperty(HTMLElement.prototype, 'innerText', { ...real, get() { window.reads++; return real.get.call(this); } });
+    });
+    await listCandidates(page, 'button', 10_000);
+    return page.evaluate(() => { window.restore(); return window.reads; });
+  };
+  const small = await reads(20), large = await reads(80);
+  assert.ok(large < small * 5, `4 times the rows took ${(large / small).toFixed(1)} times the reads`);
 });
 
 test('a lookalike in light DOM is not accepted when the same control also exists in shadow DOM', async () => {

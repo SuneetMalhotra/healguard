@@ -82,12 +82,15 @@ async function collectCandidates(page: Page, tag: string, role: string, max: num
     const isLikely = (e) => e.matches(${JSON.stringify(likely)});
     const first = visible.filter(isLikely);
     const keep = new Set([...first, ...visible.filter(e => !isLikely(e))].slice(0, ${max}));
-    const cands = visible.filter(e => keep.has(e)).map((e, i) => {
-      e.setAttribute('data-hg-c', String(i));
+    const kept = visible.filter(e => keep.has(e));
+    const memo = {};
+    const cands = kept.map((e, i) => {
       const open = e.outerHTML.split('>')[0].replace(/\\sdata-hg-[a-z-]+="[^"]*"/g, '').replace(/\\s+/g, ' ') + '>';
       const txt = (e.innerText || e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60);
-      return { idx: i, fp: capture(e), html: (open + txt).slice(0, 240) };
+      return { idx: i, fp: capture(e, memo), html: (open + txt).slice(0, 240) };
     });
+    // Marking while capturing would make the browser redo its layout for every element.
+    kept.forEach((e, i) => e.setAttribute('data-hg-c', String(i)));
     return { cands, omitted: Math.max(0, first.length - ${max}) };
   })()`;
   return page.evaluate(expr) as Promise<{ cands: Candidate[]; omitted: number }>;
