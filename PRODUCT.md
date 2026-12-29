@@ -38,6 +38,7 @@ When a change trades false alarms against false heals, prefer the false alarm. A
 ## Known limits
 
 - Links are compared by path and in-page route. Two links that differ only in host or query string look the same.
+- A form field whose `name` attribute changed is `different`, even if its role, label and form are the same. That is sometimes a false alarm. It stays because the same pattern also hides real false heals: in the [releasepair](https://github.com/SuneetMalhotra/releasepair) data, two BookStack heals moved from the "Description" box to a hidden "Description" field with another name.
 - Only the main frame is searched when healing; elements inside iframes and closed shadow roots are not seen.
 - A trailing count is ignored, so "Drafts (2)" and "Drafts (3)" are the same name.
 - The diff audit reads lines, not program flow. An assertion moved to a helper in another file is reported as removed, and a test file renamed so that it no longer looks like a test is not reported.
