@@ -1,0 +1,13 @@
+{
+  "name": "false-heal-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teaching lab: when a self-healed UI test passes for the wrong reason",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": { "lab": "node lab.js" },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "healguard": "1.0.0"
+  }
+}
