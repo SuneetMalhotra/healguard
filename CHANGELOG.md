@@ -4,7 +4,12 @@ healguard follows [semantic versioning](https://semver.org). The public API is w
 
 ## Unreleased
 
-Verdicts and fingerprints are unchanged.
+Fingerprints are unchanged. One verdict changes (first item below).
+
+### Fixed
+
+- Names made only of symbols, such as "+" and "-", counted as overlapping, so a plus button healed to a minus button was `uncertain`. It is now `different`. The cost: a symbol swapped for a similar one, such as "×" for "✕", is now `different` too. Found by the independent [self-healing locator benchmark](https://github.com/niranjankagri/self-healing-locator-benchmark) (case EXT-076).
+- When the healed element holds the old text plus more and has lost its heading or container, the reason now says it may be a container around the element, not a "possible copy edit". The verdict is still `uncertain`. Same source (case HLM-06).
 
 ### Changed
 
