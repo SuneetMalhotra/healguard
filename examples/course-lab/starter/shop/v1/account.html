@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><title>Account - Paper &amp; Pine</title><link rel="stylesheet" href="/shop.css"><script src="/shop.js"></script></head>
+<body>
+<header><strong>Paper &amp; Pine</strong><a href="/index">Shop</a><a href="/account">Account</a><a href="/cart">Cart</a> <span>Items: <span data-testid="cart-count">0</span></span></header>
+<main>
+<h1>Your account</h1>
+<p>Delivery address: <span data-testid="address">1 Old Road</span> <button id="change-address" class="link" onclick="openAddress()">Change</button></p>
+<dialog>
+  <form onsubmit="saveAddress(event)">
+    <h2>Delivery address</h2>
+    <p><label for="street">Street</label> <input id="street" type="text" required></p>
+    <button id="save-address" class="btn" type="submit">Save address</button>
+    <button id="cancel-address" class="btn" type="button" onclick="closeAddress()">Cancel</button>
+  </form>
+</dialog>
+<h2>Recent orders</h2>
+<div class="order"><span>Order 1001</span><a id="invoice-1001" class="invoice" href="/invoice?order=1001">View invoice</a></div>
+<div class="order"><span>Order 1000</span><a id="invoice-1000" class="invoice" href="/invoice?order=1000">View invoice</a></div>
+</main></body></html>
