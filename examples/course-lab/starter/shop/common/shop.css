@@ -1,0 +1,11 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1d2a24; background: #faf8f3; }
+header { background: #1f4d3a; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+header a { color: #fff; }
+main { padding: 16px 24px; max-width: 980px; }
+.products { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.products li { background: #fff; border: 1px solid #d9d4c7; border-radius: 8px; padding: 12px; }
+.products h3 { margin: 0; font-size: 1rem; }
+button, input[type=submit] { font: inherit; padding: 6px 14px; border: 1px solid #1f4d3a; border-radius: 6px; background: #fff; color: #1f4d3a; cursor: pointer; }
+input[type=search], input[type=email], input[type=text] { font: inherit; padding: 6px; }
+.order { background: #fff; border: 1px solid #d9d4c7; border-radius: 8px; padding: 10px; margin: 8px 0; display: flex; gap: 24px; }
+dialog { border: 1px solid #1f4d3a; border-radius: 8px; }
