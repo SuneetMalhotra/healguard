@@ -190,3 +190,22 @@ test('healsReport survives a torn line from parallel workers', () => {
   assert.match(out, /2 heal decisions/);
   assert.match(out, /1 unreadable/);
 });
+
+test('a plus button healed to a minus button is different, not a possible copy edit', async () => {
+  const plus = await record(`<h2>Quantity</h2><button id="p">+</button><button id="m">-</button>`, '#p');
+  await page.setContent(`<h2>Quantity</h2><button id="less">-</button>`);
+  const c = compare(plus, await fpOf('#less'));
+  assert.equal(c.verdict, 'different', c.reasons.join('; '));
+  await page.setContent(`<h2>Quantity</h2><button id="more">+</button>`);
+  assert.equal(compare(plus, await fpOf('#more')).verdict, 'same');
+});
+
+test('an error message healed to the box around the form is not called a copy edit', async () => {
+  const message = await record(`<main><h2>Sign in</h2><form aria-label="Sign in"><p id="e">Email or password is wrong.</p></form></main>`, '#e');
+  await page.setContent(`<main><div class="card"><b>Welcome back</b> <span>Email</span> <span>Password</span> <span>Sign in</span> <div>Email or password is wrong.</div></div></main>`);
+  const now = await fpOf('.card');
+  message.tag = now.tag; // the reported heal kept the tag; only the text and context differ
+  const c = compare(message, now);
+  assert.equal(c.verdict, 'uncertain', c.reasons.join('; '));
+  assert.match(c.reasons.join('; '), /possibly a container around the element/);
+});

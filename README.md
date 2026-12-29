@@ -13,7 +13,7 @@ It has four parts:
 
 | | What it does | Who else does this |
 |---|---|---|
-| **Identity check** (`check`, `resolve`) | Fingerprints the element by role, accessible name and its sources, form field, link target, row or container, slot, icon and heading. It flags a healed locator that now points at a different element. | Nobody independently. Vendors verify with the same signals they healed with, or by re-running the test ([research notes](docs/RESEARCH.md)). |
+| **Identity check** (`check`, `resolve`) | Fingerprints the element by role, accessible name and its sources, form field, link target, row or container, slot, icon and heading. It flags a healed locator whose element no longer matches the record. A relabelled control can be flagged too, so a person decides. | Nobody independently. Vendors verify with the same signals they healed with, or by re-running the test ([research notes](docs/RESEARCH.md)). |
 | **Propose, verify, abstain healer** (`heal`) | Several healers propose candidates: Healenium-style DOM similarity, a semantic healer, and optionally an **LLM agent** (Claude, GPT or any CLI). healguard verifies each candidate. It accepts only an unambiguous verified match. Otherwise it abstains to a human or rejects. | mabl and Tosca use one confidence threshold. Playwright's healer agent checks by re-running the test. |
 | **Effect oracle** (`captureEffect`, `compareEffects`) | A second, behavioural check. The healed action must have the same effect as the recorded one: the same requests, navigation, dialogs, and changes to the accessibility tree. | Not offered by any tool we found. |
 | **Heal-diff audit** (`healguard audit-diff`) | Audits code changes made by AI healers such as Playwright's healer agent, Copilot or Claude Code. It catches fixes that pass by checking less: removed or loosened assertions, skipped or deleted tests, swallowed errors, broadened locators, inflated timeouts. | Not offered by any tool we found. |
@@ -63,6 +63,21 @@ Tests are recorded on one implementation and run on another (for example React t
 ### 4. Synthetic stress set
 
 Six admin-style pages, six break types (following the design of [Malhotra, *JSS* 2026](https://doi.org/10.1016/j.jss.2026.113157)) and two healers give 312 heals. healguard flagged all 40 false heals and blocked none of the 272 correct ones. It marked 26 of the correct heals `uncertain`.
+
+### 5. An independent benchmark
+
+[Niranjan Kumar Agri](https://github.com/niranjankagri/self-healing-locator-benchmark) ran healguard 1.0.0 on 90 repairs that Healenium really proposed: 14 wrong, 76 correct. The author of healguard suggested the scenario. The cases, labels, scoring and results are Agri's.
+
+| On the 90 Healenium repairs | Wrong repairs: rejected / `uncertain` / accepted | Correct repairs: accepted / `uncertain` / rejected |
+|---|---|---|
+| Identity check | 8 / 3 / 3 of 14 | 40 / 21 / 15 of 76 |
+| Identity and effect | 12 / 1 / 1 of 14 | 40 / 21 / 15 of 76 |
+
+**This is worse than the numbers above, and closer to what a release with renamed labels looks like:**
+- About one correct repair in five was rejected, mostly because the label changed ("Log in" to "Sign in").
+- By default an `uncertain` heal lets the test go on. Set `failOnUncertain` to stop it.
+- When the right element was also relabelled, healguard rejects the right and the wrong one alike. It flags identity changes for review; it does not tell you which element is correct.
+- The cases were chosen, not sampled, so these are not failure rates for real projects.
 
 **Read before relying on these numbers:**
 - TodoMVC is one app written many times; larger apps will be messier.
