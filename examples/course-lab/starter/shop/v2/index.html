@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><title>Shop - Paper &amp; Pine</title><link rel="stylesheet" href="/shop.css"><script src="/shop.js"></script></head>
+<body>
+<header><strong>Paper &amp; Pine</strong><a href="/index">Shop</a><a href="/account">Account</a><a href="/cart">Cart</a> <span>Items: <span data-testid="cart-count">0</span></span></header>
+<main>
+<h1>Stationery</h1>
+<label for="site-search">Search products</label> <input id="site-search" class="s-91c" type="search" oninput="filterProducts(this.value)">
+<ul class="products">
+  <li><h3>Cedar pencil set</h3><p>6.00</p><button class="b-7fa" onclick="addToCart('Cedar pencil set')">Add to cart</button></li>
+  <li><h3>Pine notebook</h3><p>4.50</p><button class="b-7fa" onclick="addToCart('Pine notebook')">Add to cart</button></li>
+  <li><h3>Brass ruler</h3><p>7.00</p><button class="b-7fa" onclick="addToCart('Brass ruler')">Add to cart</button></li>
+  <li><h3>Ink bottle</h3><p>9.25</p><button class="b-7fa" onclick="addToCart('Ink bottle')">Add to cart</button></li>
+</ul>
+<form onsubmit="signUp(event)">
+  <h2>Newsletter</h2>
+  <label for="news-email">Email</label> <input id="news-email" type="email" required>
+  <button id="news-submit" class="b-7fa" type="submit">Subscribe now</button>
+  <span role="status" data-testid="subscribe-status"></span>
+</form>
+</main></body></html>

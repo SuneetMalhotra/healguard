@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><title>Shop - Paper &amp; Pine</title><link rel="stylesheet" href="/shop.css"><script src="/shop.js"></script></head>
+<body>
+<header><strong>Paper &amp; Pine</strong><a href="/index">Shop</a><a href="/account">Account</a><a href="/cart">Cart</a> <span>Items: <span data-testid="cart-count">0</span></span></header>
+<main>
+<h1>Stationery</h1>
+<label for="q">Search products</label> <input id="q" class="search" type="search" oninput="filterProducts(this.value)">
+<ul class="products">
+  <li><h3>Pine notebook</h3><p>4.50</p><button id="add-notebook" class="btn btn-add" onclick="addToCart('Pine notebook')">Add to cart</button></li>
+  <li><h3>Brass ruler</h3><p>7.00</p><button id="add-ruler" class="btn btn-add" onclick="addToCart('Brass ruler')">Add to cart</button></li>
+  <li><h3>Ink bottle</h3><p>9.25</p><button id="add-ink" class="btn btn-add" onclick="addToCart('Ink bottle')">Add to cart</button></li>
+</ul>
+<form onsubmit="signUp(event)">
+  <h2>Newsletter</h2>
+  <label for="email">Email</label> <input id="email" type="email" required>
+  <button id="subscribe" class="btn" type="submit">Subscribe</button>
+  <span role="status" data-testid="subscribe-status"></span>
+</form>
+</main></body></html>

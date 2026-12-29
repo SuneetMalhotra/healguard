@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><title>Invoice - Paper &amp; Pine</title><link rel="stylesheet" href="/shop.css"></head>
+<body><header><strong>Paper &amp; Pine</strong><a href="/index">Shop</a></header>
+<main><h1>Invoice</h1><p data-testid="invoice-order"></p></main>
+<script>document.querySelector('[data-testid=invoice-order]').textContent = 'Order ' + new URLSearchParams(location.search).get('order');</script>
+</body></html>
