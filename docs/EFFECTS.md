@@ -43,6 +43,7 @@ Verdict rules:
 - **The action really runs twice** (once to record, once to verify). Use it only where the action is safe to repeat in a test environment: a test backend, routed or mocked APIs, or disposable data.
 - **Record and verify from the same fresh state.** Effects depend on state: a second "Delete" on an already-deleted row does nothing.
 - **Indistinguishable effects return `same`.** Two checkboxes that each toggle one value and do nothing else cannot be told apart by their effect. Use the fingerprint check for those.
+- **Text is not compared.** Only the number of elements and live messages is. Two buttons that show the same toast but set a different status on the page ("Status: confirmed" and "Status: draft") return `same`. Assert the text that matters in the test itself.
 - Only fetch, XHR and document requests are counted; WebSocket messages, `sendBeacon`, storage writes and timers that fire after the settle window are not seen.
 - Dialogs are dismissed, so code that runs only when a `confirm` is accepted will not run during capture.
 - Non-deterministic pages (polling, analytics, animations adding elements) can add noise; raise `settleMs` or stub those requests.

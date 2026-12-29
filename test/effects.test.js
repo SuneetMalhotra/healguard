@@ -134,6 +134,16 @@ test('documented limit: two independent checkboxes with identical effects are in
   assert.equal(r.verdict, 'same');
 });
 
+const STATUS = `<div id="toast" role="status"></div><div id="state">Status: draft</div>
+  <button id="place" onclick="toast.textContent='Action completed';state.textContent='Status: confirmed'">Place order</button>
+  <button id="quote" onclick="toast.textContent='Action completed';state.textContent='Status: quote saved'">Save quote</button>`;
+
+test('documented limit: the same toast with a different visible status is indistinguishable -> same', async () => {
+  const r = await verdict(STATUS, '#place', '#quote');
+  assert.equal(r.base.domDelta.live, 1);
+  assert.equal(r.verdict, 'same');
+});
+
 test('compareEffects is pure: a new mutating request is different, a lost focus alone is uncertain', () => {
   const e = { requests: [], urlChange: null, dialogs: [], domDelta: {}, focusRole: 'button', valueChanges: 0 };
   assert.equal(compareEffects(e, { ...e, requests: ['PUT /api/x'] }).verdict, 'different');
