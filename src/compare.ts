@@ -14,7 +14,8 @@ export interface Comparison {
 const tokens = (s: string) => new Set(s.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
 function jaccard(a: string, b: string): number {
   const A = tokens(a), B = tokens(b);
-  if (!A.size && !B.size) return 1;
+  // Names made only of symbols ("+", "-") have no words to compare: they overlap only if they are equal.
+  if (!A.size && !B.size) return a === b ? 1 : 0;
   let inter = 0;
   A.forEach(t => { if (B.has(t)) inter++; });
   return inter / (A.size + B.size - inter);
@@ -124,7 +125,11 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
       return { verdict: kept ? 'uncertain' : 'different', kind: 'name-lost', reasons, score: kept ? 0.6 : 0.2 };
     }
     if (sim >= 0.5 && contextSame) {
-      reasons.push(`accessible name changed but overlaps: "${base.name}" -> "${now.name}" (possible copy edit)`);
+      const oldWords = tokens(base.name), newWords = tokens(now.name);
+      const holdsOldName = newWords.size > oldWords.size && Array.from(oldWords).every(w => newWords.has(w));
+      const contextGone = (!!base.heading && !now.heading) || (!!base.container && !now.container);
+      reasons.push(`accessible name changed but overlaps: "${base.name}" -> "${now.name}" ` +
+        (holdsOldName && contextGone ? '(the old text plus more, outside its old context: possibly a container around the element)' : '(possible copy edit)'));
       return { verdict: 'uncertain', reasons, score: sim };
     }
     if ((base.nameAttr && base.nameAttr === now.nameAttr) || (base.hrefPath && base.hrefPath === now.hrefPath)) {
