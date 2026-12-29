@@ -211,6 +211,8 @@ See [docs/RESEARCH.md](docs/RESEARCH.md) for how Healenium, BrowserStack, Katalo
 
 [BugDrill](https://github.com/SuneetMalhotra/bugdrill) asks the same question about AI code reviewers: it plants realistic bugs in copies of past pull requests and measures which ones the reviewer catches.
 
+[Course lab](examples/course-lab): a free 90-minute lab for software testing courses, where students find three false heals and see where healguard itself is wrong.
+
 ## License
 
 MIT
