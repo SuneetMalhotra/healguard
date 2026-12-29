@@ -68,6 +68,15 @@ test('same label, different form field: different', async () => {
   assert.equal(compare(a, b).verdict, 'different');
 });
 
+// From a real release (BookStack 23.10 to 24.10): Healenium healed the visible box to the editor's hidden copy.
+test('same role, label and form, but another field name: different, not uncertain', async () => {
+  const form = (id, style) => `<h1>Create new shelf</h1><form><label for="${id}">Description</label><textarea id="${id}" name="${id}" ${style}></textarea></form>`;
+  const a = await fp(form('description', ''), 'textarea');
+  const b = await fp(form('description_html', 'style="display:none"'), 'textarea');
+  assert.deepEqual([b.role, b.name, b.container, b.dupCount], [a.role, a.name, a.container, a.dupCount]);
+  assert.equal(compare(a, b).verdict, 'different');
+});
+
 test('record then verify; resolve() throws FalseHealError when the fallback is wrong', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-'));
   const opts = { baselineFile: path.join(dir, 'b.json'), reportFile: path.join(dir, 'r.json') };
