@@ -1,6 +1,6 @@
 {
   "name": "healguard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Independent verifier for self-healing and AI-repaired UI tests: identity check, propose-verify-abstain healing with optional LLM agents, effect oracle and heal-diff audit.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
