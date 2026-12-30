@@ -95,6 +95,11 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
           reasons.push(`same name "${base.name}" but different container: "${base.container}" -> "${now.container}"`);
           return { verdict: 'different', reasons, score: 0.3 };
         }
+        // The row or form that told the copies apart is gone. A missing container is not a matching one.
+        if (base.container && !now.container) {
+          reasons.push(`same name "${base.name}", but its container "${base.container}" is gone; nothing shows which "${base.name}" this is`);
+          return { verdict: 'uncertain', kind: 'container-lost', reasons, score: 0.5 };
+        }
         if (!base.container && now.dupCount > base.dupCount) {
           reasons.push(`name "${base.name}" was unique and is now shared by ${now.dupCount} elements; nothing tells them apart`);
           return { verdict: 'uncertain', reasons, score: 0.5 };
