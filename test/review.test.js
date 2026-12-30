@@ -209,3 +209,20 @@ test('an error message healed to the box around the form is not called a copy ed
   assert.equal(c.verdict, 'uncertain', c.reasons.join('; '));
   assert.match(c.reasons.join('; '), /possibly a container around the element/);
 });
+
+test('a message that gained role="alert" is not rejected', async () => {
+  const v1 = `<h2>Sign in</h2><form><div id="e">Email or password is wrong.</div></form>`;
+  const message = await record(v1, '#e');
+  await page.setContent(v1.replace('id="e"', 'id="e2" role="alert"'));
+  const c = compare(message, await fpOf('#e2'));
+  assert.equal(c.verdict, 'same', c.reasons.join('; '));
+  assert.match(c.reasons.join('; '), /role="alert"/);
+  // The heading changed as well: a person should look.
+  await page.setContent(`<h2>Welcome back</h2><form><div id="e2" role="alert">Email or password is wrong.</div></form>`);
+  assert.equal(compare(message, await fpOf('#e2')).verdict, 'uncertain');
+  // Another text, or a role that is not a live region, is still a different element.
+  await page.setContent(`<h2>Sign in</h2><form><div id="e2" role="alert">Your session has expired.</div></form>`);
+  assert.equal(compare(message, await fpOf('#e2')).verdict, 'different');
+  await page.setContent(`<h2>Sign in</h2><form><div id="e2" role="button">Email or password is wrong.</div></form>`);
+  assert.equal(compare(message, await fpOf('#e2')).verdict, 'different');
+});
