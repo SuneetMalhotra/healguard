@@ -66,7 +66,7 @@ Six admin-style pages, six break types (following the design of [Malhotra, *JSS*
 
 ### 5. An independent benchmark
 
-[Niranjan Kumar Agri](https://github.com/niranjankagri/self-healing-locator-benchmark) ran healguard 1.0.0 on 90 repairs that Healenium really proposed: 14 wrong, 76 correct. The author of healguard suggested the scenario. The cases, labels, scoring and results are Agri's.
+[Niranjan Kumar Agri](https://github.com/niranjankagri/self-healing-locator-benchmark) ran healguard 1.0.0 on 90 repairs that Healenium really proposed: 14 wrong, 76 correct. The author of healguard suggested the scenario. The cases, labels, scoring and results are Agri's. healguard's author reran the recorded cases with 1.1.0, and this table stays the same. Two of Agri's other cases led to fixes in 1.1.0 ([changelog](CHANGELOG.md)).
 
 | On the 90 Healenium repairs | Wrong repairs: rejected / `uncertain` / accepted | Correct repairs: accepted / `uncertain` / rejected |
 |---|---|---|
@@ -85,7 +85,7 @@ Six admin-style pages, six break types (following the design of [Malhotra, *JSS*
 - The identity rules were tuned during this work, and the synthetic set was used for tuning.
 - The LLM agent was strong on breaks that keep the target, and it still healed to a wrong element in 16% of the removed-element cases.
 
-- The LLM rows were measured on v0.2. For 1.0, every other result above was rerun and came out identical.
+- The LLM rows were measured on v0.2. For 1.0, every other result above was rerun and came out identical. For 1.1, the results in sections 1 to 4 were rerun without the LLM agent, and no verdict changed.
 
 Results on your app are very welcome as issues.
 

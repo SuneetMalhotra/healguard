@@ -2,9 +2,9 @@
 
 healguard follows [semantic versioning](https://semver.org). The public API is what [docs/API.md](docs/API.md) lists, plus the baseline file format.
 
-## Unreleased
+## 1.1.0
 
-Fingerprints are unchanged. Two verdicts change (the first two items below).
+Fingerprints and the baseline file are unchanged, so baselines recorded with 1.0.0 work as they are. Verdicts change in two situations (the first two items below). The first can turn an `uncertain` heal into a failed check.
 
 ### Fixed
 
