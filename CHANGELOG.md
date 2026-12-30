@@ -2,6 +2,12 @@
 
 healguard follows [semantic versioning](https://semver.org). The public API is what [docs/API.md](docs/API.md) lists, plus the baseline file format.
 
+## Unreleased
+
+### Fixed
+
+- When several elements shared a name ("Delete" in every row) and the recorded row or form was gone, another element with that name outside any row or form was `same`, so `heal()` accepted it, also in strict mode. It is now `uncertain`, and `heal()` abstains. The cost: a right heal is `uncertain` too when such a control moves out of its row or form, for example when a table becomes a card layout. A name that was and stays unique on the page may still move. Found by Niranjan Kumar Agri (finding F-19 of the [self-healing locator benchmark](https://github.com/niranjankagri/self-healing-locator-benchmark)).
+
 ## 1.1.0
 
 Fingerprints and the baseline file are unchanged, so baselines recorded with 1.0.0 work as they are. Verdicts change in two situations (the first two items below). The first can turn an `uncertain` heal into a failed check.
