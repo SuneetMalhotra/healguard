@@ -35,6 +35,8 @@ export function namesMatch(base: Fingerprint, now: Fingerprint): boolean {
   return (base.altNames || []).includes(nn) || (now.altNames || []).includes(bn);
 }
 
+const LIVE_REGIONS = new Set(['alert', 'status', 'log']);
+
 /**
  * Decide whether `now` is the same user-facing element as `base`.
  *
@@ -53,7 +55,10 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
     reasons.push(`role changed: "${base.role}" -> "${now.role}"`);
     return { verdict: 'different', reasons, score: 0 };
   }
-  if (!!base.role !== !!now.role) {
+  // A message that becomes a live region (role="alert") is still the same message to a user, only announced.
+  const announced = !base.role && LIVE_REGIONS.has(now.role) && base.tag === now.tag && namesMatch(base, now);
+  const sameRole = announced ? `now has role="${now.role}", same` : 'same role and';
+  if (!!base.role !== !!now.role && !announced) {
     reasons.push(`role changed: "${base.role || '(none)'}" -> "${now.role || '(none)'}"`);
     return { verdict: 'different', reasons, score: 0 };
   }
@@ -100,10 +105,10 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
         }
       }
       if (!contextSame) {
-        reasons.push('same role and name, but page context (heading/container/label) changed');
+        reasons.push(`${sameRole} name, but page context (heading/container/label) changed`);
         return { verdict: 'uncertain', reasons, score: 0.7 };
       }
-      reasons.push(`same role and accessible name "${base.name}"`);
+      reasons.push(`${sameRole} accessible name "${base.name}"`);
       return { verdict: 'same', reasons, score: 1 };
     }
     if (!now.name) {
