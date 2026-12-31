@@ -16,6 +16,11 @@ export interface Fingerprint {
   label: string;         // associated <label> text
   heading: string;       // nearest preceding heading text
   container: string;     // nearest landmark/dialog/form/row accessible label
+  /**
+   * How many different containers with this same label hold an element with this role and name. Above 1, the
+   * label does not tell them apart ("form" around every button). Missing in baselines recorded before 1.2.
+   */
+  containerCount?: number;
   dupIndex: number;      // index among elements on the page with the same role+name
   dupCount: number;      // how many elements share role+name
   icon: string;          // icon hint for icon-only controls (svg title, use href, data-icon)
@@ -35,6 +40,7 @@ export interface Fingerprint {
 export interface CaptureMemo {
   roles?: Map<Element, string>;
   names?: Map<Element, string>;
+  containers?: Map<Element, string>;
   /** Elements in document order, by role and then by accessible name. */
   byRole?: Map<string, Map<string, Element[]>>;
 }
@@ -50,6 +56,7 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
   const shared: CaptureMemo = memo && typeof memo === 'object' ? memo : {};
   const roles = (shared.roles ??= new Map<Element, string>());
   const names = (shared.names ??= new Map<Element, string>());
+  const containers = (shared.containers ??= new Map<Element, string>());
   const remember = (known: Map<Element, string>, e: Element, find: (e: Element) => string): string => {
     let v = known.get(e);
     if (v === undefined) known.set(e, v = find(e));
@@ -155,8 +162,9 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
     return norm(best);
   };
 
-  const containerLabel = (e: Element): string => {
-    const c = e.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+  const containerOf = (e: Element): Element | null | undefined => e.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+  const findContainer = (e: Element): string => {
+    const c = containerOf(e);
     if (!c) return '';
     const al = c.getAttribute('aria-label');
     if (al) return norm(c.tagName + ':' + al);
@@ -175,6 +183,7 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
     }
     return norm(tag);
   };
+  const containerLabel = (e: Element): string => remember(containers, e, findContainer);
 
   const ownText = (e: Element): string => {
     let t = '';
@@ -196,7 +205,7 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
     el.getAttribute('alt'), (el as HTMLInputElement).value && ['button', 'submit', 'reset'].includes((el.getAttribute('type') || '').toLowerCase()) ? (el as HTMLInputElement).value : '',
     (el as HTMLElement).innerText ?? el.textContent, name,
   ].map(x => norm(x).replace(/\s*\(\d+\)$/, '')).filter(x => x.length >= 2)));
-  const containerEl = el.parentElement?.closest('[role="dialog"],dialog,form,nav,[role="navigation"],section[aria-label],[role="region"],aside,tr,[role="row"],li,fieldset');
+  const containerEl = containerOf(el);
   const sameRoleInContainer = containerEl ? Array.from(containerEl.querySelectorAll('*')).filter(c => implicitRole(c) === role) : [el];
   const slot = { index: Math.max(0, sameRoleInContainer.indexOf(el)), count: sameRoleInContainer.length };
   const peerScope = containerEl || el.parentElement?.parentElement || el.ownerDocument.body;
@@ -214,6 +223,7 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
     }
   }
   const candidates = sameRole.get(name) || [];
+  const container = containerLabel(el);
   const r = (el as HTMLElement).getBoundingClientRect();
   const vw = doc.defaultView?.innerWidth || 1, vh = doc.defaultView?.innerHeight || 1;
   const href = el.getAttribute('href') || '';
@@ -239,7 +249,8 @@ export function captureInPage(el: Element, memo?: CaptureMemo): Fingerprint {
     hrefPath,
     label: labelFor(el),
     heading: nearestHeading(el),
-    container: containerLabel(el),
+    container,
+    ...(container ? { containerCount: Math.max(1, new Set(candidates.filter(c => containerLabel(c) === container).map(containerOf)).size) } : {}),
     dupIndex: Math.max(0, candidates.indexOf(el)),
     dupCount: candidates.length,
     icon: iconHint(el),

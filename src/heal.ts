@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { Page } from '@playwright/test';
 import { captureInPage, Fingerprint } from './fingerprint';
-import { compare, namesMatch, Verdict } from './compare';
+import { compare, namesMatch, Verdict, containerIdentifies } from './compare';
 import { Candidate, HealContext, Proposal, Proposer, semanticProposer, similarityProposer } from './proposers';
 
 export type HealStatus = 'original-ok' | 'accepted' | 'abstained' | 'rejected';
@@ -175,6 +175,10 @@ export async function healAndVerify(page: Page, ctx: Omit<HealContext, 'intent' 
   const unproposedSame = cands.filter(c => !proposed.has(c.idx) && compare(ctx.original, c.fp).verdict === 'same');
   const same = reports.filter(r => r.verdict === 'same');
   const uncertain = reports.filter(r => r.verdict === 'uncertain');
+  // Baselines from before 1.2 do not say whether other copies had the same container label. If a copy
+  // outside any container is on the page, the one match left may be somebody else's.
+  const outside = ctx.original.containerCount === undefined && ctx.original.dupCount > 1
+    && cands.some(c => compare(ctx.original, c.fp).kind === 'container-lost');
   let status: HealStatus, chosen: CandidateReport | undefined, explanation: string;
   if (omitted && same.length <= 1) {
     status = 'abstained';
@@ -182,6 +186,13 @@ export async function healAndVerify(page: Page, ctx: Omit<HealContext, 'intent' 
   } else if (!reports.length && proposerErrors.length) {
     status = 'abstained';
     explanation = 'abstained: no healer could give an answer';
+  } else if (same.length === 1 && ctx.original.dupCount > 1 && ctx.original.container
+    && !(containerIdentifies(ctx.original) && containerIdentifies(byIdx.get(same[0].idx)!.fp))) {
+    status = 'abstained';
+    explanation = `abstained: ${same[0].summary} matches by its position only; ${ctx.original.dupCount} elements shared the name "${ctx.original.name}" and the container "${ctx.original.container}" does not tell them apart`;
+  } else if (same.length === 1 && outside) {
+    status = 'abstained';
+    explanation = `abstained: ${same[0].summary} verifies, but the page also has a copy outside "${ctx.original.container}", and this baseline does not say whether that container was the only one of its kind; record it again to tell them apart`;
   } else if (same.length === 1 && unproposedSame.length) {
     status = 'abstained';
     explanation = `abstained: ${same[0].summary} verifies, but ${unproposedSame.length} other element(s) on the page that no healer proposed also match the recorded identity (${unproposedSame.slice(0, 3).map(c => `${c.fp.role || c.fp.tag} "${c.fp.name}"${c.fp.container ? ` in ${c.fp.container}` : ''}`).join('; ')})`;

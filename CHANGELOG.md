@@ -2,6 +2,22 @@
 
 healguard follows [semantic versioning](https://semver.org). The public API is what [docs/API.md](docs/API.md) lists, plus the baseline file format.
 
+## Unreleased
+
+All of this was found by Niranjan Kumar Agri with his [self-healing locator benchmark](https://github.com/niranjankagri/self-healing-locator-benchmark) (finding F-19, [issue 13](https://github.com/SuneetMalhotra/healguard/issues/13), and his tests of the first version of this fix).
+
+### Fixed
+
+- When several elements shared a name ("Delete" in every row) and the recorded row or form was gone, another element with that name outside any row or form was `same`, so `heal()` accepted it, also in strict mode. It is now `uncertain`, and `heal()` abstains. The same holds for buttons with only an icon.
+- When the containers look alike (a form without a label in every row, a name that is only in an input, the same legend everywhere), the container no longer counts as proof. Another user's button is `uncertain`, and `heal()` abstains instead of trusting the position.
+- Without a container, the position among elements with the same name no longer counts once one of them has disappeared.
+
+The cost: a right heal is `uncertain` too when such a control leaves its row or form, for example when a table becomes a card layout, or when the number of look-alikes changes. A name that was unique when recorded is not affected.
+
+### Added
+
+- Fingerprints have an optional `containerCount`: how many different containers with this label held an element with this role and name. Baselines recorded before still work. One gap stays open for them: if only one look-alike container is left on the page, its element can still be accepted. Record them again to close it.
+
 ## 1.1.0
 
 Fingerprints and the baseline file are unchanged, so baselines recorded with 1.0.0 work as they are. Verdicts change in two situations (the first two items below). The first can turn an `uncertain` heal into a failed check.

@@ -35,6 +35,12 @@ export function namesMatch(base: Fingerprint, now: Fingerprint): boolean {
   return (base.altNames || []).includes(nn) || (now.altNames || []).includes(bn);
 }
 
+/**
+ * Does the container say which of several alike elements this is? A row labelled "bob" does. A bare
+ * "form", or the same legend around every button, does not. Baselines recorded before 1.2 cannot say.
+ */
+export const containerIdentifies = (f: Fingerprint): boolean => !!f.container && (f.containerCount ?? 1) === 1;
+
 const LIVE_REGIONS = new Set(['alert', 'status', 'log']);
 
 /**
@@ -95,13 +101,26 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
           reasons.push(`same name "${base.name}" but different container: "${base.container}" -> "${now.container}"`);
           return { verdict: 'different', reasons, score: 0.3 };
         }
-        if (!base.container && now.dupCount > base.dupCount) {
-          reasons.push(`name "${base.name}" was unique and is now shared by ${now.dupCount} elements; nothing tells them apart`);
-          return { verdict: 'uncertain', reasons, score: 0.5 };
+        // The row or form that told the copies apart is gone. A missing container is not a matching one.
+        if (base.container && !now.container) {
+          reasons.push(`same name "${base.name}", but its container "${base.container}" is gone; nothing shows which "${base.name}" this is`);
+          return { verdict: 'uncertain', kind: 'container-lost', reasons, score: 0.5 };
         }
-        if (!base.container && base.dupIndex !== now.dupIndex) {
-          reasons.push(`name "${base.name}" is shared by ${now.dupCount} elements and the match is #${now.dupIndex + 1}, not #${base.dupIndex + 1}`);
-          return { verdict: 'uncertain', reasons, score: 0.5 };
+        // Without a container that identifies the element, only its place among the copies is left.
+        // If a copy was added or removed, that place may now belong to another one.
+        if (!base.container || (base.dupCount > 1 && !(containerIdentifies(base) && containerIdentifies(now)))) {
+          if (now.dupCount > base.dupCount && base.dupCount === 1) {
+            reasons.push(`name "${base.name}" was unique and is now shared by ${now.dupCount} elements; nothing tells them apart`);
+            return { verdict: 'uncertain', reasons, score: 0.5 };
+          }
+          if (now.dupCount !== base.dupCount) {
+            reasons.push(`name "${base.name}" was shared by ${base.dupCount} elements and is now on ${now.dupCount}; nothing tells them apart`);
+            return { verdict: 'uncertain', reasons, score: 0.5 };
+          }
+          if (base.dupIndex !== now.dupIndex) {
+            reasons.push(`name "${base.name}" is shared by ${now.dupCount} elements and the match is #${now.dupIndex + 1}, not #${base.dupIndex + 1}`);
+            return { verdict: 'uncertain', reasons, score: 0.5 };
+          }
         }
       }
       if (!contextSame) {
@@ -146,7 +165,15 @@ export function compare(base: Fingerprint, now: Fingerprint): Comparison {
   }
 
   // 4. Icon-only / unnamed elements: rely on icon, container and slot
+  if (!now.name && base.container && !now.container && (base.dupCount > 1 || now.dupCount > 1)) {
+    reasons.push(`unnamed ${base.role || base.tag}, and its container "${base.container}" is gone; nothing shows which one this is`);
+    return { verdict: base.icon && now.icon && base.icon !== now.icon ? 'different' : 'uncertain', kind: 'container-lost', reasons, score: 0.5 };
+  }
   const sameContainer = !!base.container && base.container === now.container;
+  if (!now.name && sameContainer && ((base.containerCount ?? 1) > 1 || (now.containerCount ?? 1) > 1) && base.containerCount !== now.containerCount) {
+    reasons.push(`unnamed ${base.role || base.tag}: ${base.containerCount ?? 'an unknown number of'} alike in "${base.container}" when recorded, ${now.containerCount} now; nothing tells them apart`);
+    return { verdict: base.icon && now.icon && base.icon !== now.icon ? 'different' : 'uncertain', reasons, score: 0.5 };
+  }
   const sameSlot = !!base.slot && !!now.slot && base.slot.index === now.slot.index && base.slot.count === now.slot.count;
   if (base.icon && now.icon && base.icon !== now.icon) {
     reasons.push(`icon changed: "${base.icon}" -> "${now.icon}"`);
